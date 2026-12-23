@@ -1,0 +1,119 @@
+{
+  "name": "Bergpfad",
+  "reihenfolge": 4,
+  "objektname": "eine Hütte",
+  "hintergrund": "#dcecf5",
+  "farben": {
+    "mauer": "#c9c1b8",
+    "fels": "#b3abaa",
+    "berg": "#c8c2c4",
+    "schnee": "#ffffff",
+    "holz": "#cfa06c",
+    "stamm": "#a87b52",
+    "fenster": "#cfe6ee",
+    "laub": "#8db56d",
+    "tanne": "#5e9168",
+    "ziegel": "#c65a4e",
+    "sonne": "#f6cf5b",
+    "fuchs": "#e08a4a",
+    "himmel": "#a9d3e4",
+    "enzian": "#6f86c9",
+    "metall": "#8b8a92",
+    "fell": "#c79566",
+    "haut": "#efd9b8",
+    "schild": "#fffdf8"
+  },
+  "wegarten": [
+    {
+      "id": "bergpfad",
+      "name": "Bergpfad",
+      "fuellung": "#cdc3b4",
+      "rand": "#f0eadf",
+      "muster": {
+        "art": "steine",
+        "farbe": "#9d9388"
+      }
+    }
+  ],
+  "objekte": [
+    "huette-1",
+    "huette-2",
+    "huette-3",
+    "huette-4"
+  ],
+  "schild": "schild",
+  "start": "start",
+  "ziel": "ziel",
+  "deko": [
+    {
+      "id": "gipfel",
+      "name": "Berggipfel",
+      "grafik": "deko-gipfel"
+    },
+    {
+      "id": "gondel",
+      "name": "Seilbahn",
+      "grafik": "deko-gondel"
+    },
+    {
+      "id": "bergsee",
+      "name": "Bergsee",
+      "grafik": "deko-bergsee"
+    },
+    {
+      "id": "wasserfall",
+      "name": "Wasserfall",
+      "grafik": "deko-wasserfall"
+    },
+    {
+      "id": "steinmann",
+      "name": "Steinmännchen",
+      "grafik": "deko-steinmann"
+    },
+    {
+      "id": "steinbock",
+      "name": "Steinbock",
+      "grafik": "deko-steinbock"
+    },
+    {
+      "id": "murmeltier",
+      "name": "Murmeltier",
+      "grafik": "deko-murmeltier"
+    },
+    {
+      "id": "adler",
+      "name": "Adler",
+      "grafik": "deko-adler"
+    },
+    {
+      "id": "edelweiss",
+      "name": "Edelweiß",
+      "grafik": "deko-edelweiss"
+    },
+    {
+      "id": "enzian",
+      "name": "Enzian",
+      "grafik": "deko-enzian"
+    },
+    {
+      "id": "rucksack",
+      "name": "Rucksack",
+      "grafik": "deko-rucksack"
+    },
+    {
+      "id": "wanderschuh",
+      "name": "Wanderschuh",
+      "grafik": "deko-wanderschuh"
+    },
+    {
+      "id": "tannen",
+      "name": "Verschneite Tannen",
+      "grafik": "deko-tannen"
+    },
+    {
+      "id": "lagerfeuer",
+      "name": "Lagerfeuer",
+      "grafik": "deko-lagerfeuer"
+    }
+  ]
+}

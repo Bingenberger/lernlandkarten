@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 28">
+  <path data-rolle="pfosten" d="M9.3 1.2C10.0 1.0 10.8 0.6 11.5 0.6C12.2 0.6 13.0 0.9 13.8 1.1C13.9 5.4 14.1 9.7 14.1 14.0C14.2 18.3 14.1 22.7 14.1 27.0C13.2 27.0 12.3 27.1 11.5 27.2C10.7 27.2 9.9 27.2 9.1 27.1C9.0 22.8 8.8 18.3 8.8 14.0C8.8 9.7 9.1 5.4 9.3 1.2Z" fill="var(--farbe-stamm)" stroke="var(--farbe-kontur)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path data-rolle="pfosten" d="M78.1 1.0C78.9 1.1 79.6 1.1 80.5 1.1C81.4 1.1 82.3 1.1 83.3 1.0C83.3 5.4 83.3 9.7 83.3 14.0C83.2 18.3 82.9 22.7 82.7 27.1C82.0 27.2 81.3 27.3 80.5 27.4C79.7 27.4 78.9 27.3 78.1 27.3C78.0 22.9 77.8 18.4 77.8 14.0C77.8 9.6 78.0 5.4 78.1 1.0Z" fill="var(--farbe-stamm)" stroke="var(--farbe-kontur)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path data-rolle="schild" d="M2.6 4.6C11.1 4.2 18.8 3.3 28.0 3.4C37.2 3.5 47.8 4.9 58.0 5.0C68.2 5.1 78.9 4.2 89.4 3.8C89.1 7.2 88.5 10.7 88.6 14.0C88.7 17.3 89.4 20.3 89.8 23.4C79.2 23.7 68.3 24.5 58.0 24.4C47.7 24.3 37.3 22.8 28.0 22.8C18.7 22.8 10.8 23.7 2.2 24.2C2.6 20.8 3.3 17.3 3.4 14.0C3.5 10.7 2.9 7.7 2.6 4.6Z" fill="var(--farbe-dach)" stroke="var(--farbe-kontur)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path data-rolle="strich" d="M6.4 14.0L6.5 14.1M85.6 13.8L85.7 13.9" fill="none" stroke="var(--farbe-kontur)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect data-rolle="textfeld" x="12" y="4" width="68" height="20" fill="none"/>
+</svg>

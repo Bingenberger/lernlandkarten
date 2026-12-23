@@ -1,0 +1,29 @@
+.kinderansicht { display: flex; flex-direction: column; position: relative; width: 100%; height: 100%; overflow: hidden; container-type: size; }
+.kinderansicht > svg { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.kinderansicht [data-kompetenz] { --farbe-einschaetzung: #ffffff; cursor: pointer; }
+.kinderansicht [data-stand='gruen'] { --farbe-einschaetzung: #6fbf5a; }
+.kinderansicht [data-stand='gelb'] { --farbe-einschaetzung: #ffd93b; }
+.kinderansicht [data-stand='orange'] { --farbe-einschaetzung: #f7943d; }
+.kinderansicht [data-kompetenz]:focus { outline: none; }
+.kinderansicht [data-kompetenz]:focus-visible { outline: 3px solid #1f6fb2; outline-offset: 2px; }
+.kinderansicht [data-zeichen] { display: none; transform-box: fill-box; transform-origin: center; }
+.kinderansicht [data-stand='gruen'] [data-zeichen='gruen'],
+.kinderansicht [data-stand='gelb'] [data-zeichen='gelb'],
+.kinderansicht [data-stand='orange'] [data-zeichen='orange'] { display: inline; animation: kinderstempel 0.18s ease-out; }
+@keyframes kinderstempel { from { transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .kinderansicht [data-zeichen] { animation: none !important; } }
+
+/* Die Knöpfe haben einen eigenen Streifen, damit sie nie ein Haus verdecken. */
+.kinderknoepfe { flex: none; display: flex; justify-content: flex-end; padding: 6px; }
+.kinderknoepfe button { width: 48px; height: 48px; margin: 0 0 0 8px; padding: 9px; background: #ffffff; border: 2px solid #33272a; border-radius: 6px 8px 5px 9px; cursor: pointer; touch-action: manipulation; }
+.kinderknoepfe button:focus-visible { outline: 3px solid #1f6fb2; outline-offset: 2px; }
+.kinderknoepfe [aria-disabled='true'] { opacity: 0.35; cursor: default; }
+.kinderknoepfe svg { display: block; width: 100%; height: 100%; fill: none; stroke: #33272a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+@container (min-aspect-ratio: 3/2) {
+  .kinderknoepfe { position: absolute; right: 0; bottom: 0; flex-direction: column; }
+  .kinderknoepfe button { margin: 8px 0 0; }
+  .kinderansicht > svg { width: calc(100% - 60px); flex: none; }
+}
+.kinderhinweis { position: absolute; left: 0; right: 0; top: 0; margin: 0; padding: 8px 14px; background: #ffe9b0; color: #33272a; border-bottom: 2px solid #33272a; font: 17px/1.4 'Andika', sans-serif; text-align: center; }
+.kinderhinweis:empty { display: none; }
+@media print { .kinderknoepfe, .kinderhinweis { display: none; } }

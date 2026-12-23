@@ -1,0 +1,116 @@
+{
+  "name": "Wald",
+  "reihenfolge": 2,
+  "objektname": "einen Baum",
+  "hintergrund": "#e4efd3",
+  "objekte": [
+    "baum-1",
+    "baum-2",
+    "baum-3",
+    "baum-4"
+  ],
+  "schild": "schild",
+  "start": "start",
+  "ziel": "ziel",
+  "farben": {
+    "krone": "#cfe4ae",
+    "stamm": "#a87b52",
+    "holz": "#d9b07c",
+    "laub": "#7fae62",
+    "tanne": "#5e9168",
+    "mauer": "#c4bcb3",
+    "ziegel": "#c65a4e",
+    "bluete": "#e58a8f",
+    "himmel": "#a9d3e4",
+    "sonne": "#f6cf5b",
+    "schild": "#fffdf8",
+    "fell": "#c79566",
+    "fuchs": "#dd8447",
+    "hase": "#cdbba6",
+    "haut": "#efd9b8"
+  },
+  "wegarten": [
+    {
+      "id": "waldweg",
+      "name": "Waldweg",
+      "fuellung": "#cfad7f",
+      "rand": "#efe0bd",
+      "muster": {
+        "art": "steine",
+        "farbe": "#a98a5e"
+      }
+    }
+  ],
+  "deko": [
+    {
+      "id": "tannen",
+      "name": "Tannen",
+      "grafik": "deko-tannen"
+    },
+    {
+      "id": "pilze",
+      "name": "Fliegenpilze",
+      "grafik": "deko-pilze"
+    },
+    {
+      "id": "stumpf",
+      "name": "Baumstumpf",
+      "grafik": "deko-stumpf"
+    },
+    {
+      "id": "holz",
+      "name": "Holzstapel",
+      "grafik": "deko-holz"
+    },
+    {
+      "id": "felsen",
+      "name": "Felsen",
+      "grafik": "deko-felsen"
+    },
+    {
+      "id": "farn",
+      "name": "Farn",
+      "grafik": "deko-farn"
+    },
+    {
+      "id": "beeren",
+      "name": "Beerenstrauch",
+      "grafik": "deko-beeren"
+    },
+    {
+      "id": "bruecke",
+      "name": "Holzbrücke",
+      "grafik": "deko-bruecke"
+    },
+    {
+      "id": "reh",
+      "name": "Reh",
+      "grafik": "deko-reh"
+    },
+    {
+      "id": "fuchs",
+      "name": "Fuchs",
+      "grafik": "deko-fuchs"
+    },
+    {
+      "id": "hase",
+      "name": "Hase",
+      "grafik": "deko-hase"
+    },
+    {
+      "id": "igel",
+      "name": "Igel",
+      "grafik": "deko-igel"
+    },
+    {
+      "id": "eule",
+      "name": "Eule",
+      "grafik": "deko-eule"
+    },
+    {
+      "id": "falter",
+      "name": "Schmetterling",
+      "grafik": "deko-falter"
+    }
+  ]
+}

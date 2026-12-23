@@ -1,0 +1,129 @@
+{
+  "name": "Inseln",
+  "reihenfolge": 3,
+  "objektname": "eine Insel",
+  "hintergrund": "#cde7ee",
+  "farben": {
+    "sand": "#f5e6bf",
+    "brandung": "#9fd0e0",
+    "palme": "#6fa25c",
+    "laub": "#8fbb6c",
+    "tanne": "#5e9168",
+    "stamm": "#a87b52",
+    "holz": "#d9b07c",
+    "mauer": "#c4bcb3",
+    "metall": "#8b8a92",
+    "ziegel": "#c65a4e",
+    "koralle": "#e98b6a",
+    "bluete": "#eba7a4",
+    "flieder": "#b79bd0",
+    "fuchs": "#e39255",
+    "himmel": "#a9d3e4",
+    "wal": "#7fa3bd",
+    "sonne": "#f6cf5b",
+    "schild": "#fffdf8"
+  },
+  "wegarten": [
+    {
+      "id": "steg",
+      "name": "Steg",
+      "fuellung": "#d9b07c",
+      "rand": "#efd9b0",
+      "muster": {
+        "art": "bretter",
+        "farbe": "#9c7347"
+      }
+    },
+    {
+      "id": "route",
+      "name": "Bootsroute",
+      "fuellung": "#8cc3d6",
+      "rand": "#e4f4f7",
+      "muster": {
+        "art": "striche",
+        "farbe": "#ffffff"
+      }
+    }
+  ],
+  "objekte": [
+    "insel-1",
+    "insel-2",
+    "insel-3",
+    "insel-4"
+  ],
+  "schild": "schild",
+  "start": "start",
+  "ziel": "ziel",
+  "deko": [
+    {
+      "id": "palmen",
+      "name": "Palmen",
+      "grafik": "deko-palmen"
+    },
+    {
+      "id": "leuchtturm",
+      "name": "Leuchtturm",
+      "grafik": "deko-leuchtturm"
+    },
+    {
+      "id": "segelboot",
+      "name": "Segelboot",
+      "grafik": "deko-segelboot"
+    },
+    {
+      "id": "wal",
+      "name": "Wal",
+      "grafik": "deko-wal"
+    },
+    {
+      "id": "schildkroete",
+      "name": "Schildkröte",
+      "grafik": "deko-schildkroete"
+    },
+    {
+      "id": "krabbe",
+      "name": "Krabbe",
+      "grafik": "deko-krabbe"
+    },
+    {
+      "id": "fische",
+      "name": "Fische",
+      "grafik": "deko-fische"
+    },
+    {
+      "id": "moewe",
+      "name": "Möwe",
+      "grafik": "deko-moewe"
+    },
+    {
+      "id": "truhe",
+      "name": "Schatztruhe",
+      "grafik": "deko-truhe"
+    },
+    {
+      "id": "seestern",
+      "name": "Seestern",
+      "grafik": "deko-seestern"
+    },
+    {
+      "id": "muschel",
+      "name": "Muschel",
+      "grafik": "deko-muschel"
+    },
+    {
+      "id": "sandburg",
+      "name": "Sandburg",
+      "grafik": "deko-sandburg"
+    },
+    {
+      "id": "anker",
+      "name": "Anker",
+      "grafik": "deko-anker"
+    },
+    {
+      "id": "wellen",
+      "name": "Wellen",
+      "grafik": "deko-wellen"
+    }
+  ]
+}

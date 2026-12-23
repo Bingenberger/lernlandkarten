@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 92 28">
+  <path data-rolle="schild" d="M2.8 4.4C2.6 3 3.6 2.2 5 2.4C32 1.2 60 3.4 87 1.9C88.8 1.8 89.8 2.8 89.6 4.4C90.4 11 89 17.4 89.8 23.8C89.8 25.4 88.8 26.2 87.2 26C60 27 32 24.8 5.2 26.2C3.4 26.2 2.4 25.2 2.6 23.6C1.8 17.2 3.4 10.8 2.8 4.4Z" fill="var(--farbe-dach)" stroke="var(--farbe-kontur)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <path data-rolle="strich" d="M5.7 14.1C5.8 14.1 5.8 14.2 5.8 14.3M86.4 13.9C86.5 13.9 86.5 14 86.5 14.1" fill="none" stroke="var(--farbe-kontur)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  <rect data-rolle="textfeld" x="9" y="4" width="74" height="20" fill="none"/>
+</svg>

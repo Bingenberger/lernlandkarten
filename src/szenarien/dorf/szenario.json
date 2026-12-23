@@ -1,0 +1,117 @@
+{
+  "name": "Dorf",
+  "reihenfolge": 1,
+  "objektname": "ein Haus",
+  "hintergrund": "#e4efd3",
+  "objekte": [
+    "haus-1",
+    "haus-2",
+    "haus-3",
+    "haus-4"
+  ],
+  "schild": "schild",
+  "start": "start",
+  "ziel": "ziel",
+  "farben": {
+    "sockel": "#d9d2c7",
+    "fenster": "#cfe6ee",
+    "laub": "#7fae62",
+    "tanne": "#5e9168",
+    "stamm": "#a87b52",
+    "holz": "#cfa06c",
+    "mauer": "#c4bcb3",
+    "ziegel": "#c65a4e",
+    "ton": "#c98258",
+    "bluete": "#e58a8f",
+    "flieder": "#b79bd0",
+    "himmel": "#a9d3e4",
+    "metall": "#77716f",
+    "sonne": "#f6cf5b",
+    "schild": "#fffdf8",
+    "wolke": "#ffffff"
+  },
+  "wegarten": [
+    {
+      "id": "strasse",
+      "name": "Dorfstraße",
+      "fuellung": "#b3adab",
+      "rand": "#f4efe6",
+      "muster": {
+        "art": "striche",
+        "farbe": "#fbf7f0"
+      }
+    },
+    {
+      "id": "schotter",
+      "name": "Schotterweg",
+      "fuellung": "#dcc7a0",
+      "rand": "#f7efdc",
+      "muster": {
+        "art": "steine",
+        "farbe": "#b9aa94"
+      }
+    }
+  ],
+  "deko": [
+    {
+      "id": "brunnen",
+      "name": "Brunnen",
+      "grafik": "deko-brunnen"
+    },
+    {
+      "id": "bank",
+      "name": "Bank",
+      "grafik": "deko-bank"
+    },
+    {
+      "id": "baum",
+      "name": "Laubbaum",
+      "grafik": "deko-baum"
+    },
+    {
+      "id": "tanne",
+      "name": "Tanne",
+      "grafik": "deko-tanne"
+    },
+    {
+      "id": "zaun",
+      "name": "Zaun",
+      "grafik": "deko-zaun"
+    },
+    {
+      "id": "laterne",
+      "name": "Laterne",
+      "grafik": "deko-laterne"
+    },
+    {
+      "id": "kirche",
+      "name": "Kirche",
+      "grafik": "deko-kirche"
+    },
+    {
+      "id": "spielplatz",
+      "name": "Spielplatz",
+      "grafik": "deko-spielplatz"
+    },
+    {
+      "id": "teich",
+      "name": "Teich",
+      "grafik": "deko-teich"
+    },
+    {
+      "id": "wolke",
+      "name": "Wolke",
+      "grafik": "deko-wolke"
+    },
+    {
+      "id": "sonne",
+      "name": "Sonne",
+      "grafik": "deko-sonne"
+    },
+    {
+      "id": "blumen",
+      "name": "Blumen",
+      "grafik": "deko-blumen"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+node_modules/
+dist/
+__pycache__/
+# Karte der Schule, nicht zur Veröffentlichung
+referenz/

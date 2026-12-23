@@ -1,0 +1,113 @@
+{
+  "name": "Weltraum",
+  "reihenfolge": 5,
+  "objektname": "einen Planeten",
+  "hintergrund": "#d3d6f0",
+  "farben": {
+    "planet": "#fbf3dc",
+    "mond": "#dcd8d2",
+    "mauer": "#b9b1b5",
+    "metall": "#a3a4b0",
+    "schild": "#fffdf8",
+    "ziegel": "#c65a4e",
+    "fuchs": "#efa04e",
+    "sonne": "#f6cf5b",
+    "himmel": "#a9d3e4",
+    "enzian": "#7388c4",
+    "flieder": "#b79bd0",
+    "laub": "#8dbd72"
+  },
+  "wegarten": [
+    {
+      "id": "sternenstrasse",
+      "name": "Sternenstraße",
+      "fuellung": "#8089c4",
+      "rand": "#eceafb",
+      "muster": {
+        "art": "sterne",
+        "farbe": "#fdf0b4"
+      }
+    }
+  ],
+  "objekte": [
+    "planet-1",
+    "planet-2",
+    "planet-3",
+    "planet-4"
+  ],
+  "schild": "schild",
+  "start": "start",
+  "ziel": "ziel",
+  "deko": [
+    {
+      "id": "rakete",
+      "name": "Rakete",
+      "grafik": "deko-rakete"
+    },
+    {
+      "id": "ufo",
+      "name": "Ufo",
+      "grafik": "deko-ufo"
+    },
+    {
+      "id": "astronaut",
+      "name": "Raumfahrt-Anzug",
+      "grafik": "deko-astronaut"
+    },
+    {
+      "id": "satellit",
+      "name": "Satellit",
+      "grafik": "deko-satellit"
+    },
+    {
+      "id": "komet",
+      "name": "Komet",
+      "grafik": "deko-komet"
+    },
+    {
+      "id": "mond",
+      "name": "Mond",
+      "grafik": "deko-mond"
+    },
+    {
+      "id": "sterne",
+      "name": "Sterne",
+      "grafik": "deko-sterne"
+    },
+    {
+      "id": "sonne",
+      "name": "Sonne",
+      "grafik": "deko-sonne"
+    },
+    {
+      "id": "rover",
+      "name": "Mondauto",
+      "grafik": "deko-rover"
+    },
+    {
+      "id": "teleskop",
+      "name": "Fernrohr",
+      "grafik": "deko-teleskop"
+    },
+    {
+      "id": "asteroiden",
+      "name": "Asteroiden",
+      "grafik": "deko-asteroiden"
+    },
+    {
+      "id": "erde",
+      "name": "Erde",
+      "grafik": "deko-erde"
+    },
+    {
+      "id": "raumstation",
+      "name": "Raumstation",
+      "grafik": "deko-raumstation"
+    },
+    {
+      "id": "wesen",
+      "name": "Weltraumwesen",
+      "grafik": "deko-wesen"
+    }
+  ]
+}

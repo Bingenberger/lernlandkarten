@@ -1,0 +1,10 @@
+Alle Schriften in diesem Ordner stehen unter der SIL Open Font License 1.1 (OFL.txt).
+
+Gruschudru Basic (gruschudru-basic-400.woff2)
+  Abwandlung von Andika (SIL International). Teilmenge: lateinische Buchstaben, Umlaute, ß, Ziffern, Satzzeichen.
+
+Andika (andika-*.woff2)
+  Copyright SIL International, unverändert aus dem Paket @fontsource/andika.
+
+druck/*.ttf
+  Dieselben Schriften im Format TTF, Zeichenvorrat und Formen unverändert (werkzeuge/schriften.py).

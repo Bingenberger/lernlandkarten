@@ -1,0 +1,117 @@
+{
+  "name": "Bauernhof",
+  "reihenfolge": 6,
+  "objektname": "ein Gebäude",
+  "hintergrund": "#f6ecd2",
+  "farben": {
+    "mauer": "#cbc3b8",
+    "holz": "#cfa06c",
+    "stamm": "#a87b52",
+    "heu": "#ecca72",
+    "fenster": "#cfe6ee",
+    "laub": "#83b062",
+    "kohl": "#b9d692",
+    "ziegel": "#c65a4e",
+    "metall": "#9a98a0",
+    "sonne": "#f6cf5b",
+    "fuchs": "#e08a4a",
+    "bluete": "#f0b0ae",
+    "haut": "#f3d3bd",
+    "fell": "#c08a5c",
+    "enzian": "#7388c4",
+    "schild": "#fffdf8"
+  },
+  "wegarten": [
+    {
+      "id": "feldweg",
+      "name": "Feldweg",
+      "fuellung": "#c9b27c",
+      "rand": "#a9bd76",
+      "muster": {
+        "art": "spuren",
+        "farbe": "#a5855a"
+      }
+    }
+  ],
+  "objekte": [
+    "hof-1",
+    "hof-2",
+    "hof-3",
+    "hof-4"
+  ],
+  "schild": "schild",
+  "start": "start",
+  "ziel": "ziel",
+  "deko": [
+    {
+      "id": "traktor",
+      "name": "Traktor",
+      "grafik": "deko-traktor"
+    },
+    {
+      "id": "kuh",
+      "name": "Kuh",
+      "grafik": "deko-kuh"
+    },
+    {
+      "id": "schwein",
+      "name": "Schwein",
+      "grafik": "deko-schwein"
+    },
+    {
+      "id": "schaf",
+      "name": "Schaf",
+      "grafik": "deko-schaf"
+    },
+    {
+      "id": "pferd",
+      "name": "Pferd",
+      "grafik": "deko-pferd"
+    },
+    {
+      "id": "huehner",
+      "name": "Hühner",
+      "grafik": "deko-huehner"
+    },
+    {
+      "id": "katze",
+      "name": "Katze",
+      "grafik": "deko-katze"
+    },
+    {
+      "id": "heuballen",
+      "name": "Heuballen",
+      "grafik": "deko-heuballen"
+    },
+    {
+      "id": "apfelbaum",
+      "name": "Apfelbaum",
+      "grafik": "deko-apfelbaum"
+    },
+    {
+      "id": "sonnenblumen",
+      "name": "Sonnenblumen",
+      "grafik": "deko-sonnenblumen"
+    },
+    {
+      "id": "gemuese",
+      "name": "Gemüsebeet",
+      "grafik": "deko-gemuese"
+    },
+    {
+      "id": "vogelscheuche",
+      "name": "Vogelscheuche",
+      "grafik": "deko-vogelscheuche"
+    },
+    {
+      "id": "milchkannen",
+      "name": "Milchkannen",
+      "grafik": "deko-milchkannen"
+    },
+    {
+      "id": "gatter",
+      "name": "Weidezaun",
+      "grafik": "deko-gatter"
+    }
+  ]
+}
