@@ -50,6 +50,8 @@
   const palette = $derived(umriss ? umrisspalette(paletteVon(karte)) : paletteVon(karte));
   const kopfSchrift = $derived(familie(karte.gestaltung.schrift.ueberschrift));
   const textSchrift = $derived(familie(karte.gestaltung.schrift.text));
+  /** So groß passen auf jedes Schild zwei Zeilen. Nur längere Namen werden einzeln verkleinert. */
+  const ZWEIZEILIG = 3.7;
   const kopfMessen = $derived(messenMit(karte.gestaltung.schrift.ueberschrift));
   const textMessen = $derived(messenMit(karte.gestaltung.schrift.text));
 
@@ -87,7 +89,7 @@
     }),
   );
   const schildtexte = $derived(
-    setzeTexte(schilder.map((x) => x.name), schilder[0]?.feld ?? { b: 1, h: 1 }, kopfMessen, { max: 8 * s, min: 4 * s }),
+    setzeTexte(schilder.map((x) => x.name), schilder[0]?.feld ?? { b: 1, h: 1 }, kopfMessen, { max: 8 * s, min: ZWEIZEILIG * s }),
   );
   const marken = $derived(
     ([['start', sz.start, layout.start], ['ziel', sz.ziel, layout.ziel]] as const).filter(([art]) => sichtbar('marke', art)).map(([art, grafik, p]) => {

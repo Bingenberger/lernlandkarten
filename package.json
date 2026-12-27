@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "fflate": "^0.8.4",
+    "hyphen": "^1.14.1",
     "jspdf": "^4.2.1",
     "opentype.js": "^2.0.2",
     "read-excel-file": "^9.3.32",

@@ -91,6 +91,24 @@ it.each(SZENARIEN.flatMap((s) => s.objekte.map((o, i) => [`${s.id} ${i + 1}`, o]
     expect(tiefe, d!.slice(0, 60)).toBeLessThanOrEqual(name.startsWith('dorf') ? 3.5 : 2);
   }
 });
+it.each(SZENARIEN.map((s) => [s.id, s] as const))('lässt zweizeilige Namen nicht an den Rand des Schilds stoßen: %s', (_, s) => {
+  const t = s.schild.textfeld!;
+  const brett = /<path data-rolle="schild" d="([^"]+)"/.exec(s.schild.inhalt)![1]!;
+  const rand = kurvenpunkte(brett).filter((q) => q.x > t.x && q.x < t.x + t.b);
+  const oben = Math.max(...rand.filter((q) => q.y < 14).map((q) => q.y)) + 1;
+  const unten = Math.min(...rand.filter((q) => q.y > 14).map((q) => q.y)) - 1;
+  // Über der ersten Zeile bleibt im Feld etwas Luft, Unterlängen reichen bis an die Unterkante
+  expect(t.y).toBeGreaterThanOrEqual(oben - 1);
+  expect(t.y + t.h).toBeLessThanOrEqual(unten + 0.3);
+  // Zwei Zeilen in der Größe, auf die sich Kartenbild.svelte verlässt (ZWEIZEILIG)
+  expect((t.h * SCHILD.b) / s.schild.b / 2 / 1.2).toBeGreaterThanOrEqual(3.7);
+});
+it.each(SZENARIEN.find((s) => s.id === 'wald')!.objekte.map((o, i) => [i + 1, o] as const))('hält Abstand zwischen Früchten und Text: Baum %i', (_, o) => {
+  const t = o.textfeld!;
+  for (const [, d] of o.inhalt.matchAll(/<path data-rolle="frucht"[^>]*\sd="([^"]+)"/g))
+    // Neben dem Feld; über und unter dem Text ist durch den Zeilenabstand schon Luft
+    for (const q of kurvenpunkte(d!)) if (q.y > t.y && q.y < t.y + t.h * 0.75) expect(Math.max(t.x - q.x, q.x - t.x - t.b) - 1, d!.slice(0, 40)).toBeGreaterThanOrEqual(1.5);
+});
 it('findet Dekoration szenarioübergreifend', () => {
   expect(dekoelement('dorf/brunnen')?.szenario.id).toBe('dorf');
   expect(dekoelement('wald/fuchs')?.szenario.id).toBe('wald');

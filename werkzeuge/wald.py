@@ -63,7 +63,18 @@ def spitzkrone(n, a, b, mitte, tiefe, start):
     return d + 'Z'
 
 
-datei('baum-1', 100, 92, *(re.sub(r'\n *<rect data-rolle="textfeld"[^>]*>', '', t) for t in aus_muster('baum', akzent='dach')), FELD)
+def obstbaum():
+    """Der Baum vom Musterblatt. Die oberen Früchte rücken nach außen und eine Linie wird kürzer, damit der Text frei steht."""
+    baum = re.sub(r'\n *<rect data-rolle="textfeld"[^>]*>', '', aus_muster('baum', akzent='dach')[0])
+    baum = baum.replace('C18.4 15.4 18.2 17 18.6 18.8', 'C18.5 14.6 18 15.6 17.4 16.4')
+    for anfang, dx in (('M16.8 23.9', -2.4), ('M92.8 22.5', 2)):
+        alt = re.search(re.escape(anfang) + '[^"]*', baum).group()
+        neu = re.sub(r'([\d.]+) ([\d.]+)', lambda t: p(float(t[1]) + dx, float(t[2])), alt)
+        baum = baum.replace(alt, neu)
+    return baum
+
+
+datei('baum-1', 100, 92, obstbaum(), FELD)
 
 
 def eichel(x, y, dreh, start):

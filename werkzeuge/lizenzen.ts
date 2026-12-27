@@ -57,7 +57,9 @@ export function lizenzseite(wurzel: string): Plugin {
             const name = /.*node_modules\/((?:@[^/]+\/)?[^/]+)/.exec(id)?.[1];
             if (name) namen.add(name);
           }
-      const pakete = [...namen].sort((a, b) => a.localeCompare(b, 'de')).map((n) => paket(wurzel, n));
+      // hyphen nennt die Lizenz der eingebauten Trennmuster nicht selbst
+      const zusatz: Record<string, string> = { hyphen: readFileSync(join(wurzel, 'werkzeuge/trennmuster-lizenz.txt'), 'utf8').trim() };
+      const pakete = [...namen].sort((a, b) => a.localeCompare(b, 'de')).map((n) => paket(wurzel, n)).map((p) => (zusatz[p.name] ? { ...p, text: `${p.text}\n\n${zusatz[p.name]}` } : p));
       const schrift = (d: string) => readFileSync(join(wurzel, 'src/schriften', d), 'utf8');
       this.emitFile({ type: 'asset', fileName: 'lizenzen.html', source: seite(pakete, { hinweis: schrift('LIZENZ.txt'), ofl: schrift('OFL.txt') }) });
     },

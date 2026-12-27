@@ -10,6 +10,7 @@
   import { bereinigeAusgeblendet } from './kern/loeschen';
   import { Verlauf } from './kern/verlauf';
   import { messenMit, schriftenLaden } from './schriften';
+  import { ladeTrennung } from './kern/trennung';
   import { dekoelement, szenario } from './szenarien';
   import { dateiname, herunterladen } from './ansicht/dateien';
   import Aussehen from './ansicht/Aussehen.svelte';
@@ -44,7 +45,7 @@
   let gespeichert = '';
   let uhr: ReturnType<typeof setTimeout> | undefined;
 
-  schriftenLaden().then(() => (schriftenBereit = true));
+  Promise.all([schriftenLaden(), ladeTrennung().catch(() => undefined)]).then(() => (schriftenBereit = true));
 
   let meldungsuhr: ReturnType<typeof setTimeout> | undefined;
   function melde(text: string, rueckgaengig?: () => void) {
@@ -178,14 +179,14 @@
   }
 
   const texte = $derived(karte.bereiche.flatMap((b) => b.kompetenzen.map((k) => k.text)));
-  /** Einzelgrößen aller Sätze auf A3, für den Hinweis zum Papierformat */
+  /** Einzelgrößen aller Sätze auf A3, wenn lange Wörter getrennt werden dürfen, für den Hinweis zum Papierformat */
   const groessen = $derived.by(() => {
     if (!schriftenBereit || !karte.layout || texte.length === 0) return [];
     const m = (OBJEKT.b * karte.layout.massstab) / szenario(karte.szenario.id).objekte[0]!.b;
     const felder = szenario(karte.szenario.id).objekte.map((o) => o.textfeld!);
     const feld = { b: Math.min(...felder.map((f) => f.b)) * m, h: Math.min(...felder.map((f) => f.h)) * m };
     const messen = messenMit(karte.gestaltung.schrift.text);
-    return texte.map((t) => setzeTexte([t], feld, messen, { max: 6.4 * karte.layout!.massstab, min: 0 })[0]!.groesse);
+    return texte.map((t) => setzeTexte([t], feld, messen, { max: 6.4 * karte.layout!.massstab, min: Infinity })[0]!.groesse);
   });
   const mindestschrift = $derived(KLEINSTE_SCHRIFT / DRUCKFAKTOR[karte.papier.format]);
   const zuKlein = $derived(groessen.filter((g) => g < mindestschrift - 1e-6).length);
