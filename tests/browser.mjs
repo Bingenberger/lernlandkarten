@@ -25,8 +25,8 @@ try {
   await seite.getByRole('link', { name: 'Lizenzen der Schriften und Programme' }).click();
   await seite.getByRole('heading', { name: 'Lizenzen' }).waitFor();
   const lizenzen = await seite.locator('details').allTextContents();
-  for (const t of ['SIL Open Font License, Version 1.1', 'DISCLAIMER', 'jspdf', 'svelte', 'opentype.js']) assert.ok(lizenzen.some((l) => l.includes(t)), `${t} fehlt auf der Lizenzseite`);
-  await seite.getByText('Gruschudru Basic und Andika, SIL').click();
+  for (const t of ['SIL Open Font License, Version 1.1', 'The ABeeZee Project Authors', 'Braille Institute', 'DISCLAIMER', 'jspdf', 'svelte', 'opentype.js']) assert.ok(lizenzen.some((l) => l.includes(t)), `${t} fehlt auf der Lizenzseite`);
+  await seite.getByText('Gruschudru Basic, Andika, Playwrite DE Grund').click();
   await bild('1-lizenzen');
   await seite.getByRole('link', { name: 'Zurück zu den Lernlandkarten' }).click();
   await seite.getByRole('button', { name: 'Neue Karte anlegen' }).click();

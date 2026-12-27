@@ -1,7 +1,7 @@
 <script lang="ts">
   import { PALETTEN } from '../kern/farben';
   import type { Karte, Verlaufsart } from '../kern/modell';
-  import { SCHRIFTEN } from '../schriften';
+  import { SCHRIFTEN, familie } from '../schriften';
   import { SZENARIEN, szenario, wegart } from '../szenarien';
   let { karte = $bindable() }: { karte: Karte } = $props();
 
@@ -77,10 +77,10 @@
   <fieldset>
     <legend>Schrift</legend>
     <label>Titel und Schilder
-      <select bind:value={karte.gestaltung.schrift.ueberschrift}>{#each SCHRIFTEN as s}<option value={s.id}>{s.name}</option>{/each}</select>
+      <select bind:value={karte.gestaltung.schrift.ueberschrift} style:font-family={familie(karte.gestaltung.schrift.ueberschrift)}>{#each SCHRIFTEN as s}<option value={s.id} style:font-family={s.familie}>{s.name}</option>{/each}</select>
     </label>
     <label>Ich-kann-Sätze
-      <select bind:value={karte.gestaltung.schrift.text}>{#each SCHRIFTEN as s}<option value={s.id}>{s.name}</option>{/each}</select>
+      <select bind:value={karte.gestaltung.schrift.text} style:font-family={familie(karte.gestaltung.schrift.text)}>{#each SCHRIFTEN as s}<option value={s.id} style:font-family={s.familie}>{s.name}</option>{/each}</select>
     </label>
   </fieldset>
   <fieldset>

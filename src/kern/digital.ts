@@ -37,6 +37,8 @@ export interface Seite {
   id: string;
   scorm: boolean;
   hintergrund: string;
+  /** Namen der eingebetteten Schriften */
+  schriften: string[];
   svg: string;
   stil: string;
   skript: string;
@@ -51,7 +53,7 @@ export function kinderseite(s: Seite): string {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${maskiere(s.titel)}</title>
-<!-- Eingebettete Schriften: Gruschudru Basic und Andika, SIL Open Font License 1.1 -->
+<!-- Eingebettete Schriften: ${s.schriften.join(', ')}, SIL Open Font License 1.1 -->
 <style>html,body{height:100%;margin:0;background:${s.hintergrund}}${s.stil}</style>
 </head>
 <body>

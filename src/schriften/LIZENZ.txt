@@ -6,5 +6,31 @@ Gruschudru Basic (gruschudru-basic-400.woff2)
 Andika (andika-*.woff2)
   Copyright SIL International, unverändert aus dem Paket @fontsource/andika.
 
+Playwrite DE Grund (grundschrift-400.woff2)
+  Copyright 2023 The Playwrite Project Authors (https://github.com/TypeTogether/Playwrite)
+  Geändert: um ein Fünftel verkleinert, ohne Ersatzformen.
+
+ABeeZee (abeezee-400.woff2)
+  Copyright 2011 The ABeeZee Project Authors (https://github.com/googlefonts/abeezee), with Reserved Font Name 'ABeeZee'
+  Unverändert.
+
+Patrick Hand (patrick-hand-400.woff2)
+  Copyright (c) 2010-2012 Patrick Wagesreiter
+  Geändert: ohne Ligaturen.
+
+Atkinson Hyperlegible (atkinson-400.woff2)
+  Copyright 2020 Braille Institute of America, Inc.
+  Unverändert.
+
+Fredoka (fredoka-500.woff2)
+  Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)
+  Geändert: ohne Ligaturen.
+
+Grandstander (grandstander-500.woff2)
+  Copyright 2020 The Grandstander Project Authors (https://github.com/Etcetera-Type-Co/Grandstander)
+  Geändert: ohne Ligaturen.
+
+Diese sechs stammen aus den Paketen @fontsource/<Name> (Teilmenge „latin“).
+
 druck/*.ttf
   Dieselben Schriften im Format TTF, Zeichenvorrat und Formen unverändert (werkzeuge/schriften.py).

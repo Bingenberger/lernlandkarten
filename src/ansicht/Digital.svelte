@@ -37,7 +37,7 @@
     laeuft = art;
     try {
       const { alsHtml, alsScorm } = await import('./digital');
-      herunterladen(digitalname(karte.meta.titel, art), (art === 'html' ? alsHtml : alsScorm)(svg, $state.snapshot(karte) as Karte, id));
+      herunterladen(digitalname(karte.meta.titel, art), await (art === 'html' ? alsHtml : alsScorm)(svg, $state.snapshot(karte) as Karte, id));
     } catch (e) {
       console.error(e);
       melde('Die Datei konnte nicht erstellt werden. Lade die Seite neu und versuche es noch einmal.');

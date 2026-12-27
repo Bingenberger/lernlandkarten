@@ -46,6 +46,7 @@ async function erzeuge(landschaft) {
   await seite.getByRole('button', { name: 'Liste übernehmen' }).click();
   await schritt('Aussehen');
   await seite.getByRole('radio', { name: landschaft, exact: true }).check();
+  if (landschaft === 'Wald') await seite.getByLabel('Ich-kann-Sätze').selectOption('patrick-hand');
   await schritt('Drucken');
   await seite.getByLabel('Namensfeld für das Kind').check();
   await schritt('Digital');
@@ -88,7 +89,8 @@ async function einzeldatei(pfad, landschaft) {
   const geladen = await seite.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/['"]/g, '')));
   assert.ok(geladen.includes('Gruschudru Basic'), geladen.join());
   // Die große Zusatzschrift ist nur dabei, wenn eine Karte sie braucht
-  assert.equal(await seite.evaluate(() => document.fonts.size), landschaft === 'Wald' ? 3 : 2);
+  assert.equal(await seite.evaluate(() => document.fonts.size), landschaft === 'Wald' ? 4 : 2);
+  assert.equal(geladen.includes('Patrick Hand'), landschaft === 'Wald', geladen.join());
   if (landschaft === 'Wald') assert.equal(await seite.getByText('<b>&amp;</b>').count(), 1);
 
   // offen, grün, gelb, orange, offen: Farbe, Zeichen und Vorlesetext gehören zusammen

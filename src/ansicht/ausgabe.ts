@@ -4,9 +4,6 @@ import type { Zugabe } from '../kern/anschnitt';
 import { RAND, laeufe } from '../kern/druck';
 import { anleitung, type Kachel, type Zerlegung } from '../kern/kacheln';
 import { SCHRIFTEN } from '../schriften';
-import andikaErweitert from '../schriften/druck/andika-erweitert.ttf?inline';
-import andika from '../schriften/druck/andika.ttf?inline';
-import gruschudru from '../schriften/druck/gruschudru.ttf?inline';
 
 interface Masse {
   b: number;
@@ -19,10 +16,16 @@ export interface Ausgabe {
 }
 
 const NS = 'http://www.w3.org/2000/svg';
-const DATEIEN: Record<string, string> = { gruschudru, andika, 'andika-erweitert': andikaErweitert };
-/** Ersatzschriften in derselben Reihenfolge wie im Browser */
-const KETTEN: Record<string, string[]> = { gruschudru: ['gruschudru', 'andika', 'andika-erweitert'], andika: ['andika', 'andika-erweitert'] };
-const base64 = (name: string) => DATEIEN[name]!.slice(DATEIEN[name]!.indexOf(',') + 1);
+const QUELLEN = import.meta.glob<string>('../schriften/druck/*.ttf', { query: '?inline', import: 'default' });
+const dateien = new Map<string, string>();
+/** Die gewählte Schrift und dahinter die Ersatzschriften, in derselben Reihenfolge wie im Browser */
+const kette = (familie: string | null) => [...new Set([(SCHRIFTEN.find((s) => s.familie === familie) ?? SCHRIFTEN[0]!).id, 'andika', 'andika-erweitert'])];
+/** Holt nur die Schriften, die auf der Karte vorkommen. */
+async function ladeSchriften(svg: SVGSVGElement) {
+  const namen = new Set(['andika', 'andika-erweitert', ...[...svg.querySelectorAll('text')].flatMap((t) => kette(t.getAttribute('font-family')))]);
+  await Promise.all([...namen].filter((n) => !dateien.has(n)).map(async (n) => dateien.set(n, await QUELLEN[`../schriften/druck/${n}.ttf`]!())));
+}
+const base64 = (name: string) => dateien.get(name)!.slice(dateien.get(name)!.indexOf(',') + 1);
 
 const gelesen = new Map<string, Font>();
 function schrift(name: string): Font {
@@ -46,7 +49,8 @@ function neu(name: string, attribute: Record<string, string | number>, inhalt = 
  * Kopie ohne CSS-Variablen und ohne Abhängigkeit von installierten Schriften.
  * alsUmriss: Texte werden zu Formen. Sonst bleiben sie Text, mit dem Namen der eingebetteten Schrift.
  */
-function festschreiben(svg: SVGSVGElement, alsUmriss: boolean): { kopie: SVGSVGElement; fehlend: string[]; benutzt: Set<string> } {
+async function festschreiben(svg: SVGSVGElement, alsUmriss: boolean): Promise<{ kopie: SVGSVGElement; fehlend: string[]; benutzt: Set<string> }> {
+  await ladeSchriften(svg);
   const kopie = svg.cloneNode(true) as SVGSVGElement;
   const fehlend = new Set<string>();
   const benutzt = new Set<string>();
@@ -60,18 +64,18 @@ function festschreiben(svg: SVGSVGElement, alsUmriss: boolean): { kopie: SVGSVGE
     if (e.localName !== 'text') return;
 
     const groesse = Number(e.getAttribute('font-size'));
-    const kette = KETTEN[SCHRIFTEN.find((s) => s.familie === e.getAttribute('font-family'))?.id ?? 'gruschudru']!;
-    const teile = laeufe(e.textContent ?? '', kette.map((n) => (z: string) => schrift(n).charToGlyphIndex(z) > 0));
+    const namen = kette(e.getAttribute('font-family'));
+    const teile = laeufe(e.textContent ?? '', namen.map((n) => (z: string) => schrift(n).charToGlyphIndex(z) > 0));
     teile.fehlend.forEach((z) => fehlend.add(z));
     // Im PDF setzt der Betrachter die Buchstaben ohne Unterschneidung, also muss auch die Breite so gemessen werden.
     const art = { kerning: alsUmriss };
-    const breiten = teile.laeufe.map((l) => schrift(kette[l.schrift]!).getAdvanceWidth(l.text, groesse, art));
+    const breiten = teile.laeufe.map((l) => schrift(namen[l.schrift]!).getAdvanceWidth(l.text, groesse, art));
     let x = Number(e.getAttribute('x'));
     if (e.getAttribute('text-anchor') === 'middle') x -= breiten.reduce((a, b) => a + b, 0) / 2;
     const y = Number(e.getAttribute('y'));
     const fill = e.getAttribute('fill') ?? '#000000';
     const ersatz = teile.laeufe.map((l, n) => {
-      const name = kette[l.schrift]!;
+      const name = namen[l.schrift]!;
       const f = schrift(name);
       const hier = x;
       x += breiten[n]!;
@@ -99,13 +103,13 @@ function alsText(kopie: SVGSVGElement, breite: string, hoehe: string, titel: str
   return `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(kopie)}`;
 }
 
-export function alsSvg(svg: SVGSVGElement, blatt: Masse, titel: string): Ausgabe {
-  const { kopie, fehlend } = festschreiben(svg, true);
+export async function alsSvg(svg: SVGSVGElement, blatt: Masse, titel: string): Promise<Ausgabe> {
+  const { kopie, fehlend } = await festschreiben(svg, true);
   return { blob: new Blob([alsText(kopie, `${blatt.b}mm`, `${blatt.h}mm`, titel)], { type: 'image/svg+xml' }), fehlend };
 }
 
 export async function alsPng(svg: SVGSVGElement, pixel: Masse, titel: string): Promise<Ausgabe> {
-  const { kopie, fehlend } = festschreiben(svg, true);
+  const { kopie, fehlend } = await festschreiben(svg, true);
   const url = URL.createObjectURL(new Blob([alsText(kopie, `${pixel.b}`, `${pixel.h}`, titel)], { type: 'image/svg+xml' }));
   try {
     const bild = new Image();
@@ -138,7 +142,7 @@ async function neuesPdf(blatt: Masse, titel: string, schriften: Iterable<string>
 type Pdf = Awaited<ReturnType<typeof neuesPdf>>['pdf'];
 
 export async function alsPdf(svg: SVGSVGElement, blatt: Masse, titel: string, zugabe: Zugabe): Promise<Ausgabe> {
-  const { kopie, fehlend, benutzt } = festschreiben(svg, false);
+  const { kopie, fehlend, benutzt } = await festschreiben(svg, false);
   const { pdf, svg2pdf } = await neuesPdf(blatt, titel, benutzt);
   await svg2pdf(kopie, pdf, { x: 0, y: 0, width: blatt.b, height: blatt.h });
   if (zugabe.anschnitt) {
@@ -242,7 +246,7 @@ async function zeichnePlan(pdf: Pdf, z: Zerlegung, format: string, karte: (x: nu
 
 /** Eine große Karte auf mehreren Blättern, davor der Klebeplan */
 export async function alsKachelPdf(svg: SVGSVGElement, z: Zerlegung, format: string, titel: string): Promise<Ausgabe> {
-  const { kopie, fehlend, benutzt } = festschreiben(svg, false);
+  const { kopie, fehlend, benutzt } = await festschreiben(svg, false);
   const { pdf, svg2pdf } = await neuesPdf(z.blatt, titel, benutzt.add('andika'));
   await zeichnePlan(pdf, z, format, (x, y, breite) => svg2pdf(kopie, pdf, { x, y, width: breite, height: (breite * z.karte.h) / z.karte.b }));
   for (const k of z.kacheln) {

@@ -22,7 +22,7 @@ Die Browserproben laufen gegen das fertige Build: `PW_PATH=<Pfad zu playwright> 
 | `src/kern/layout*.ts` | die vier Wegverläufe; gemeinsame Bausteine in `bloecke.ts`, `layout.ts` prüft auf Überlappungen und sucht Abwandlungen |
 | `src/ansicht/` | Oberfläche und Kartenbild |
 | `src/kinder/` | die antippbare Karte für Kinder, ohne Svelte; wird beim Bauen zu einem Skript zusammengefasst und in die exportierte Datei eingebettet |
-| `src/schriften/` | Gruschudru Basic und Andika (OFL); `druck/` enthält dieselben Schriften als TTF für PDF, PNG und SVG (`werkzeuge/schriften.py`) |
+| `src/schriften/` | Acht freie Schriften (OFL), Liste in `index.ts`; `druck/` enthält dieselben Schriften als TTF für PDF, PNG und SVG (`werkzeuge/schriften.py`) |
 | `muster/` | Musterblatt (`werkzeuge/muster.py`) und Übersichten aller Grafiken, je Landschaft eine Datei, zum Beispiel `inseln.html` |
 | `werkzeuge/<landschaft>.py` | zeichnet alle Grafiken einer Landschaft samt `szenario.json` und Übersicht neu; gemeinsame Bausteine in `zeichnen.py` |
 | `referenz/` | Vorlage „Deutsch Klasse 1“; liegt nur auf dem eigenen Rechner und wird nicht veröffentlicht |

@@ -149,12 +149,12 @@ describe('Dateien', () => {
     expect(m).toContain('<title>Lesen &#38; &#60;b&#62;„Schreiben“&#60;/b&#62;</title>');
     expect(m).toContain('identifier="LERNLANDKARTE-12ab-34"');
     expect(m).toContain('<schemaversion>1.2</schemaversion>');
-    const seite = kinderseite({ titel: '</title><script>', id: 'a"b', scorm: true, hintergrund: '#ffffff', svg: '<svg/>', stil: '', skript: '0' });
+    const seite = kinderseite({ titel: '</title><script>', id: 'a"b', scorm: true, hintergrund: '#ffffff', schriften: ['Andika'], svg: '<svg/>', stil: '', skript: '0' });
     expect(seite).toContain('<title>&#60;/title&#62;&#60;script&#62;</title>');
     expect(seite).toContain('data-karte="a&#34;b" data-scorm="ja"');
   });
   it('lässt kein Skript zu, das die Seite zerreißt', () => {
-    expect(() => kinderseite({ titel: '', id: '', scorm: false, hintergrund: '', svg: '', stil: '', skript: '"</script>"' })).toThrow();
+    expect(() => kinderseite({ titel: '', id: '', scorm: false, hintergrund: '', schriften: [], svg: '', stil: '', skript: '"</script>"' })).toThrow();
   });
   it('benennt die Dateien', () => {
     expect(digitalname('Deutsch: Klasse 1', 'html')).toBe('Deutsch Klasse 1 (digital).html');

@@ -1,3 +1,4 @@
+import { SCHRIFTEN } from '../src/schriften';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
@@ -38,7 +39,7 @@ export function seite(pakete: Paket[], schriften: { hinweis: string; ofl: string
     'Lizenzen',
     `<p>Der Lernlandkarten-Generator benutzt freie Schriften und Programmbibliotheken. Danke an alle, die daran arbeiten.</p>
 <h2>Schriften</h2>
-${eintrag('Gruschudru Basic und Andika, SIL Open Font License 1.1', `${schriften.hinweis.trim()}\n\n${schriften.ofl.trim()}`)}
+${eintrag(`${SCHRIFTEN.map((s) => s.css).join(', ')}, SIL Open Font License 1.1`, `${schriften.hinweis.trim()}\n\n${schriften.ofl.trim()}`)}
 <h2>Programmbibliotheken</h2>
 ${pakete.map((p) => eintrag(`${p.name} ${p.version}, ${p.lizenz}`, p.text)).join('\n')}`,
   );

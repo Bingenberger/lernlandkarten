@@ -55,7 +55,7 @@
       const blatt = datei;
       const titel = karte.meta.titel || 'Lernlandkarte';
       const { blob, fehlend } =
-        art === 'pdf' ? await (zerlegung ? alsKachelPdf(svg, zerlegung, format, titel) : alsPdf(svg, blatt, titel, zugabe)) : art === 'png' ? await alsPng(svg, pngMasse(format, ausrichtung, zugabe.aussen), titel) : alsSvg(svg, blatt, titel);
+        art === 'pdf' ? await (zerlegung ? alsKachelPdf(svg, zerlegung, format, titel) : alsPdf(svg, blatt, titel, zugabe)) : art === 'png' ? await alsPng(svg, pngMasse(format, ausrichtung, zugabe.aussen), titel) : await alsSvg(svg, blatt, titel);
       herunterladen(druckname(karte.meta.titel, format, karte.druck.fassung, art, art === 'pdf' ? kacheln : null, zugabe.anschnitt > 0), blob);
       if (fehlend.length) melde(`Diese Zeichen gibt es in der Schrift nicht, sie fehlen in der Datei: ${fehlend.join(' ')}`);
     } catch (e) {

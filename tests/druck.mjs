@@ -61,6 +61,8 @@ async function probe(kurz, landschaft = 'Dorf') {
     return anders / (1200 * hoehe);
   }, [a, b].map((p) => readFileSync(p).toString('base64')));
 
+  if (landschaft === 'Schriften') return schriftenprobe();
+
   await seite.getByRole('button', { name: 'Neue Karte anlegen' }).click();
   await schritt('Kompetenzen');
   const liste = readFileSync(new URL('./beispiel.txt', import.meta.url), 'utf8');
@@ -140,6 +142,43 @@ async function probe(kurz, landschaft = 'Dorf') {
   }
   if (kurz === 'farbig' && landschaft === 'Dorf') await randUndHochformat();
   assert.deepEqual(probleme, []);
+
+  /** Mit jeder zusätzlichen Schrift zeigen Vorschau, PDF und Bild dasselbe, und das PDF enthält die Schrift. */
+  async function schriftenprobe() {
+    await seite.getByRole('button', { name: 'Neue Karte anlegen' }).click();
+    await schritt('Kompetenzen');
+    await seite.getByLabel('Liste einfügen').fill(`${readFileSync(new URL('./beispiel.txt', import.meta.url), 'utf8')}\n\nSchiff und Kaffee\nIch lese mit Paweł „fließend“ – Affe, Bett, Ball, Giraffe.`);
+    await seite.getByRole('button', { name: 'Liste übernehmen' }).click();
+    const foto = async (name) => {
+      await seite.evaluate(() => scrollTo(0, 0));
+      const b = await seite.locator('.vorschau svg').boundingBox();
+      await seite.screenshot({ path: `${ordner}/${name}.png`, fullPage: true, clip: { x: b.x + 2, y: b.y + 2, width: b.width - 4, height: b.height - 4 } });
+      return `${ordner}/${name}.png`;
+    };
+    let vorige = null;
+    for (const id of ['grundschrift', 'abeezee', 'patrick-hand', 'atkinson', 'fredoka', 'grandstander']) {
+      await schritt('Aussehen');
+      await seite.getByLabel('Titel und Schilder').selectOption(id);
+      await seite.getByLabel('Ich-kann-Sätze').selectOption(id);
+      if (id === 'grundschrift') await seite.screenshot({ path: `${ordner}/seite-schriften.png`, fullPage: true });
+      await schritt('Drucken');
+      const vorschau = await foto(`schrift-${id}-vorschau`);
+      const png = (await lade('Bild (PNG)', `schrift-${id}.png`)).pfad;
+      const { pfad } = await lade('PDF herunterladen', `schrift-${id}.pdf`);
+      const schriften = werkzeug('pdffonts', pfad);
+      assert.ok(schriften.includes(`\n${id} `), schriften);
+      for (const s of schriften.trim().split('\n').slice(2)) assert.match(s, /\byes\s+(yes|no)\s+yes\b/, s);
+      assert.match(werkzeug('pdftotext', '-layout', pfad, '-'), /Meine Lernlandkarte/);
+      werkzeug('pdftoppm', '-png', '-singlefile', '-scale-to-x', '2400', '-scale-to-y', '-1', pfad, `${ordner}/schrift-${id}-pdf`);
+      const v = { pdf: await vergleiche(png, `${ordner}/schrift-${id}-pdf.png`), vorschau: await vergleiche(png, vorschau), vorige: vorige && (await vergleiche(png, vorige)) };
+      console.log(id, JSON.stringify(v));
+      assert.ok(v.pdf < 0.001 && v.vorschau < 0.001, `${id}: ${JSON.stringify(v)}`);
+      // Gegenprobe: Eine andere Schrift muss der Vergleich bemerken
+      assert.ok(vorige === null || v.vorige > 0.002, `${id}: ${JSON.stringify(v)}`);
+      vorige = png;
+    }
+    assert.deepEqual(probleme, []);
+  }
 
   /** Schneidet und klebt die Blätter wie auf dem Klebeplan und vergleicht mit der ganzen Karte. Maße hier von Hand gerechnet. */
   async function kachelprobe() {
@@ -311,7 +350,7 @@ async function probe(kurz, landschaft = 'Dorf') {
 try {
   await Promise.all([probe('farbig'), probe('anmalen'), probe('leer'), probe('anmalen', 'Wald')]);
   // Nacheinander in zwei Gruppen, damit der Rechner nicht überlastet wird
-  await Promise.all([probe('farbig', 'Inseln'), probe('farbig', 'Bergpfad'), probe('farbig', 'Weltraum'), probe('farbig', 'Bauernhof')]);
+  await Promise.all([probe('farbig', 'Inseln'), probe('farbig', 'Bergpfad'), probe('farbig', 'Weltraum'), probe('farbig', 'Bauernhof'), probe('farbig', 'Schriften')]);
   console.log('Druckprobe bestanden');
 } finally {
   await beende();
