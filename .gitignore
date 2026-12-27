@@ -3,3 +3,5 @@ dist/
 __pycache__/
 # Karte der Schule, nicht zur Veröffentlichung
 referenz/
+# Anschrift fürs Impressum, Vorlage: impressum.beispiel.json
+/impressum.json

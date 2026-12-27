@@ -24,6 +24,9 @@ jobs:
       - run: npm run pruefen
       - run: npm test
       - run: npm run build
+        env:
+          # Anschrift fürs Impressum, siehe README
+          IMPRESSUM: ${{ secrets.IMPRESSUM }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

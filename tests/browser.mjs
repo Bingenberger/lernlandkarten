@@ -13,6 +13,15 @@ try {
   await bild('1-liste');
   const oben = await seite.evaluate(() => [...document.querySelectorAll('.knopfreihe > *')].map((k) => Math.round(k.getBoundingClientRect().top)));
   assert.equal(new Set(oben).size, 1, `Knöpfe auf verschiedener Höhe: ${oben}`);
+  const links = await seite.evaluate(() => ['main h1', '.rechtliches a'].map((k) => Math.round(document.querySelector(k).getBoundingClientRect().left)));
+  assert.equal(links[0], links[1], 'Rechtliches steht nicht linksbündig');
+  for (const [name, inhalt] of [['Impressum', 'Angaben gemäß § 5 DDG'], ['Datenschutz', 'Speicherung in deinem Browser']]) {
+    await seite.getByRole('link', { name }).click();
+    await seite.getByRole('heading', { name, exact: true }).waitFor();
+    await seite.getByRole('heading', { name: inhalt }).waitFor();
+    await bild(`1-${name.toLowerCase()}`);
+    await seite.getByRole('link', { name: 'Zurück zu den Lernlandkarten' }).click();
+  }
   await seite.getByRole('link', { name: 'Lizenzen der Schriften und Programme' }).click();
   await seite.getByRole('heading', { name: 'Lizenzen' }).waitFor();
   const lizenzen = await seite.locator('details').allTextContents();

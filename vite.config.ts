@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 import { build, type Plugin } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { lizenzseite } from './werkzeuge/lizenzen';
+import { rechtsseiten } from './werkzeuge/rechtliches';
 
 /** Im fertigen Build darf die Seite nichts von außen laden und nichts senden. */
 const csp: Plugin = {
@@ -41,9 +42,11 @@ const kinderskript: Plugin = {
   },
 };
 
+const wurzel = fileURLToPath(new URL('.', import.meta.url));
+
 export default defineConfig({
   base: './',
-  plugins: [svelte(), csp, kinderskript, lizenzseite(fileURLToPath(new URL('.', import.meta.url)))],
+  plugins: [svelte(), csp, kinderskript, lizenzseite(wurzel), rechtsseiten(wurzel)],
   // jsPDF lädt diese Pakete nur für Funktionen nach, die hier nicht vorkommen.
   resolve: { alias: Object.fromEntries(['canvg', 'dompurify', 'html2canvas'].map((n) => [n, fileURLToPath(new URL('./src/leer.ts', import.meta.url))])) },
   build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },

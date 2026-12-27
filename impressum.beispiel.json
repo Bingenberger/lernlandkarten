@@ -1,0 +1,9 @@
+{
+  "name": "[NAME]",
+  "anschrift": [
+    "[STRASSE HAUSNUMMER]",
+    "[PLZ ORT]"
+  ],
+  "telefon": "[TELEFON]",
+  "email": "[E-MAIL]"
+}

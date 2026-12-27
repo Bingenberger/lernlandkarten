@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Plugin } from 'vite';
+import { maskiere, nebenseite } from './seite';
 
 interface Paket {
   name: string;
@@ -8,7 +9,6 @@ interface Paket {
   lizenz: string;
   text: string;
 }
-const maskiere = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const lies = (pfad: string) => JSON.parse(readFileSync(pfad, 'utf8'));
 
 function paket(wurzel: string, name: string): Paket {
@@ -34,33 +34,14 @@ function verwendete(wurzel: string): Set<string> {
 
 export function seite(pakete: Paket[], schriften: { hinweis: string; ofl: string }): string {
   const eintrag = (titel: string, text: string) => `<details><summary>${maskiere(titel)}</summary><pre>${maskiere(text)}</pre></details>`;
-  return `<!doctype html>
-<html lang="de">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lizenzen – Lernlandkarten</title>
-<link rel="icon" href="./symbol.svg" type="image/svg+xml">
-<style>
-body { max-width: 46rem; margin: 0 auto; padding: 1.5rem; font: 17px/1.5 sans-serif; color: #33272a; background: #e3edf1; }
-a { color: inherit; }
-details { margin: 0.4rem 0; padding: 0.5rem 0.8rem; background: #fff; border-radius: 5px; }
-summary { cursor: pointer; }
-pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.85rem; }
-</style>
-</head>
-<body>
-<p><a href="./">Zurück zu den Lernlandkarten</a></p>
-<h1>Lizenzen</h1>
-<p>Der Lernlandkarten-Generator benutzt freie Schriften und Programmbibliotheken. Danke an alle, die daran arbeiten.</p>
+  return nebenseite(
+    'Lizenzen',
+    `<p>Der Lernlandkarten-Generator benutzt freie Schriften und Programmbibliotheken. Danke an alle, die daran arbeiten.</p>
 <h2>Schriften</h2>
 ${eintrag('Gruschudru Basic und Andika, SIL Open Font License 1.1', `${schriften.hinweis.trim()}\n\n${schriften.ofl.trim()}`)}
 <h2>Programmbibliotheken</h2>
-${pakete.map((p) => eintrag(`${p.name} ${p.version}, ${p.lizenz}`, p.text)).join('\n')}
-</body>
-</html>
-`;
+${pakete.map((p) => eintrag(`${p.name} ${p.version}, ${p.lizenz}`, p.text)).join('\n')}`,
+  );
 }
 
 /** Legt lizenzen.html neben die fertige Seite. Aufgeführt wird auch alles, was tatsächlich in den Dateien steckt. */

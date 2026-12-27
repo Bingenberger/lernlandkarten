@@ -64,5 +64,9 @@
   <p class="hinweis">
     Die Karten liegen nur in diesem Browser. Beim Aufräumen der Browserdaten gehen sie verloren. Sichere wichtige Karten deshalb als Datei.
   </p>
-  <p class="hinweis"><a href="./lizenzen.html">Lizenzen der Schriften und Programme</a></p>
+  <nav class="hinweis rechtliches" aria-label="Rechtliches">
+    <a href="./impressum.html">Impressum</a>
+    <a href="./datenschutz.html">Datenschutz</a>
+    <a href="./lizenzen.html">Lizenzen der Schriften und Programme</a>
+  </nav>
 </main>
