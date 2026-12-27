@@ -50,5 +50,6 @@ export default defineConfig({
   // jsPDF lädt diese Pakete nur für Funktionen nach, die hier nicht vorkommen.
   resolve: { alias: Object.fromEntries(['canvg', 'dompurify', 'html2canvas'].map((n) => [n, fileURLToPath(new URL('./src/leer.ts', import.meta.url))])) },
   build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 900 },
-  test: { include: ['tests/**/*.test.ts'] },
+  // Die Zufallsproben der Wegverläufe brauchen auf GitHub länger als die üblichen 5 Sekunden.
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 30_000 },
 });
