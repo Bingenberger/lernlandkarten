@@ -1,6 +1,6 @@
 <script lang="ts">
   import { PALETTEN } from '../kern/farben';
-  import type { Karte } from '../kern/modell';
+  import type { Karte, Verlaufsart } from '../kern/modell';
   import { SCHRIFTEN } from '../schriften';
   import { SZENARIEN, szenario, wegart } from '../szenarien';
   let { karte = $bindable() }: { karte: Karte } = $props();
@@ -8,6 +8,12 @@
   const FARBEN = [
     ['Wiese', '#e4efd3'], ['Himmel', '#dcecf5'], ['Rosa', '#fde0e0'], ['Sand', '#f6ecd2'], ['Flieder', '#ebe3f4'], ['Meer', '#cde7ee'], ['Weltall', '#d3d6f0'], ['Weiß', '#ffffff'],
   ] as const;
+  const VERLAEUFE: { id: Verlaufsart; name: string; haupt: string; neben: string }[] = [
+    { id: 'mitte', name: 'Durch die Mitte', haupt: 'M4 20H56', neben: 'M15 20V7M45 20V7M30 20V33' },
+    { id: 'welle', name: 'Welle', haupt: 'M4 31H16C26 31 24 9 34 9S42 31 56 31', neben: 'M12 31V9M34 9V31M50 31V9' },
+    { id: 'schlange', name: 'Schlangenlinie', haupt: 'M4 7H46C58 7 58 24 46 24H4', neben: 'M14 7V16M32 7V16M22 24V35M42 24V35' },
+    { id: 'aufwaerts', name: 'Von unten nach oben', haupt: 'M30 37V3', neben: 'M30 29H49M30 20H11M30 11H49' },
+  ];
   const aktuell = $derived(szenario(karte.szenario.id));
   function waehlePalette(p: (typeof PALETTEN)[number]) {
     karte.gestaltung.hintergrund = p.hintergrund;
@@ -37,12 +43,22 @@
   </fieldset>
   {#if aktuell.wegarten.length > 1}
     <fieldset>
-      <legend>Weg</legend>
+      <legend>Wegart</legend>
       {#each aktuell.wegarten as w}
         <label class="wahl"><input type="radio" name="wegart" value={w.id} bind:group={karte.szenario.wegart} /> {w.name}</label>
       {/each}
     </fieldset>
   {/if}
+  <fieldset class="verlaeufe">
+    <legend>Wegverlauf</legend>
+    {#each VERLAEUFE as v}
+      <label>
+        <input type="radio" name="verlauf" checked={karte.weg.verlauf === v.id} onchange={() => (karte.weg = { verlauf: v.id, mischung: 0 })} />
+        <svg viewBox="0 0 60 40" aria-hidden="true"><path d={v.neben} /><path class="haupt" d={v.haupt} /></svg>
+        {v.name}
+      </label>
+    {/each}
+  </fieldset>
   <fieldset>
     <legend>Farben</legend>
     {#each PALETTEN as p}

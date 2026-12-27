@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { begrenze, passeLayoutAn, zuordnung } from './kern/bearbeiten';
   import { leseDatei, schreibeDatei } from './kern/datei';
-  import { berechneLayout } from './kern/layout';
+  import { andereAnordnung, berechneLayout } from './kern/layout';
   import { PAPIERFORMATE, anzahlKompetenzen, neueKarte, type Bereich, type Karte, type Layout } from './kern/modell';
   import { Kartenspeicher } from './kern/speicher';
   import { DRUCKFAKTOR, KLEINSTE_SCHRIFT, empfohlenesFormat, setzeTexte } from './kern/textsatz';
@@ -85,15 +85,26 @@
   }
 
   // Angeordnet wird nur, wenn sich Aufbau oder Fläche ändern, nicht bei Textänderungen.
-  const merkmal = (k: Karte) => JSON.stringify([k.papier.ausrichtung, k.legende.an, k.bereiche.map((b) => [b.id, ...b.kompetenzen.map((x) => x.id)])]);
+  const merkmal = (k: Karte) => JSON.stringify([k.papier.ausrichtung, k.legende.an, k.weg.verlauf, k.bereiche.map((b) => [b.id, ...b.kompetenzen.map((x) => x.id)])]);
   let anordnung = '';
+  let angeordneterVerlauf: Karte['weg']['verlauf'] = 'mitte';
   /** Aufbau, zu dem das aktuelle Layout gehört */
   let angeordnet = new Map<string, string>();
   function merkeAnordnung(k: Karte) {
     anordnung = k.layout || k.bereiche.length === 0 ? merkmal(k) : '';
     angeordnet = zuordnung(k.bereiche);
+    angeordneterVerlauf = k.weg.verlauf;
   }
-  const ordneAn = () => berechneLayout($state.snapshot(karte.bereiche) as Bereich[], { ausrichtung: karte.papier.ausrichtung, legende: karte.legende.an });
+  const anordnungsangaben = () => ({ ausrichtung: karte.papier.ausrichtung, legende: karte.legende.an, ...karte.weg });
+  const ordneAn = () => berechneLayout($state.snapshot(karte.bereiche) as Bereich[], anordnungsangaben());
+  /** Die letzten Anordnungen, damit „Andere Anordnung“ nicht gleich wieder dieselbe zeigt */
+  let gezeigt: Layout[] = [];
+  function mische() {
+    gezeigt = [...gezeigt.slice(-2), $state.snapshot(karte.layout) as Layout];
+    const { mischung, layout } = andereAnordnung($state.snapshot(karte.bereiche) as Bereich[], anordnungsangaben(), gezeigt);
+    karte.weg.mischung = mischung;
+    karte.layout = layout;
+  }
   function dekokaesten(): Kasten[] {
     return karte.deko.flatMap((d) => {
       const g = dekoelement(d.asset)?.element.grafik;
@@ -108,11 +119,20 @@
     untrack(() => {
       const bereiche = $state.snapshot(karte.bereiche) as Bereich[];
       if (bereiche.length === 0) karte.layout = null;
-      else if (karte.layout?.vonHand && karte.layout.ausrichtung === karte.papier.ausrichtung) {
+      else if (karte.layout?.vonHand && karte.weg.verlauf === angeordneterVerlauf && karte.layout.ausrichtung === karte.papier.ausrichtung) {
         const r = passeLayoutAn($state.snapshot(karte.layout) as Layout, angeordnet, bereiche, { legende: karte.legende.an, hindernisse: dekokaesten() });
         karte.layout = r.layout;
         if (r.eng) melde('Auf der Karte ist kaum noch Platz. Schiebe die neuen Teile zurecht oder wähle auf der Karte „Neu anordnen“.');
       } else {
+        if (karte.layout?.vonHand && karte.weg.verlauf !== angeordneterVerlauf) {
+          const { layout } = $state.snapshot(karte) as Karte;
+          const vorher = angeordneterVerlauf;
+          melde('Die Karte ist neu angeordnet. Was du verschoben hattest, ist wieder an seinem automatischen Platz.', () => {
+            karte.weg = { ...karte.weg, verlauf: vorher };
+            karte.layout = layout;
+            merkeAnordnung(karte);
+          });
+        }
         karte.layout = ordneAn();
         for (const d of karte.deko) Object.assign(d, begrenze(d, karte.papier.ausrichtung));
       }
@@ -274,7 +294,7 @@
         <button class="haupt" onclick={() => geheZu(4)}>Weiter zum Drucken</button>
       </div>
       {#if schriftenBereit}
-        <Karteneditor bind:karte bind:zieht {mindestschrift} {melde} neuAnordnen={() => (karte.layout = ordneAn())} />
+        <Karteneditor bind:karte bind:zieht {mindestschrift} {melde} neuAnordnen={() => (karte.layout = ordneAn())} andereAnordnung={mische} />
       {/if}
     {/if}
     {#if schritt < 3 && !(schritt === 1 && karte.bereiche.length === 0)}

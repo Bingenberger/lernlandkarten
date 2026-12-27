@@ -13,12 +13,13 @@ npm run build      # fertiger Ordner dist/, auch für nginx
 ```
 
 Der Ordner `dist/` braucht einen Webserver; ein Doppelklick auf `index.html` genügt nicht.
-Die Browserproben laufen gegen das fertige Build: `PW_PATH=<Pfad zu playwright> node tests/browser.mjs`, für den Editor `tests/editor.mjs`, für den Druck `tests/druck.mjs` (braucht zusätzlich poppler-utils), für die digitale Karte `tests/digital.mjs`.
+Die Browserproben laufen gegen das fertige Build: `PW_PATH=<Pfad zu playwright> node tests/browser.mjs`, für den Editor `tests/editor.mjs`, für den Druck `tests/druck.mjs` (braucht zusätzlich poppler-utils), für die digitale Karte `tests/digital.mjs`, für die Wegverläufe `tests/verlauf.mjs`.
 
 | Ordner | Inhalt |
 |---|---|
 | `src/kern/` | Datenmodell, Import, Layout, Textsatz, Farben, Speicher (ohne Oberfläche) |
 | `src/szenarien/<name>/` | ein Szenario: `szenario.json` und SVG-Dateien; neue Ordner werden beim Bauen gefunden |
+| `src/kern/layout*.ts` | die vier Wegverläufe; gemeinsame Bausteine in `bloecke.ts`, `layout.ts` prüft auf Überlappungen und sucht Abwandlungen |
 | `src/ansicht/` | Oberfläche und Kartenbild |
 | `src/kinder/` | die antippbare Karte für Kinder, ohne Svelte; wird beim Bauen zu einem Skript zusammengefasst und in die exportierte Datei eingebettet |
 | `src/schriften/` | Gruschudru Basic und Andika (OFL); `druck/` enthält dieselben Schriften als TTF für PDF, PNG und SVG (`werkzeuge/schriften.py`) |

@@ -92,6 +92,15 @@ main { padding: 1.8rem 1.5rem 6rem; max-width: 1500px; margin: 0 auto; }
 .wahl select { width: auto; max-width: 100%; }
 .wahl.umbruch { flex-wrap: wrap; row-gap: 0.2rem; margin: 0.5rem 0 0.8rem; }
 .wahl small { display: block; font-size: 0.88rem; }
+/* Als Karten nebeneinander: Das Bild sagt mehr als der Name */
+.verlaeufe { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: 0.6rem; }
+.verlaeufe label { display: grid; justify-items: center; align-content: start; gap: 0.2rem; padding: 0.5rem 0.4rem; margin: 0; text-align: center; line-height: 1.25; border: 2px solid var(--weg); border-radius: 6px; background: var(--papier); cursor: pointer; position: relative; }
+.verlaeufe label:has(:checked) { border-color: var(--dach); box-shadow: 0 0 0 1px var(--dach); }
+.verlaeufe label:has(:focus-visible) { outline: 3px solid var(--tinte); outline-offset: 2px; }
+.verlaeufe input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.verlaeufe svg { width: 5.4rem; }
+.verlaeufe path { fill: none; stroke: var(--tinte); stroke-width: 2.2; stroke-linecap: round; }
+.verlaeufe path.haupt { stroke: var(--dach); stroke-width: 4.5; }
 .farbe { width: 1.6rem; height: 1.2rem; border: 2px solid var(--tinte); border-radius: 4px; }
 .werkzeugleiste { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; align-items: center; margin-bottom: 1rem; }
 .werkzeugleiste .haupt { margin-left: auto; }

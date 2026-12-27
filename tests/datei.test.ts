@@ -28,6 +28,14 @@ describe('Kartendatei', () => {
     const r = leseDatei(schreibeDatei(beispiel()));
     expect(r).toEqual({ ok: true, karte: beispiel(), hinweise: [] });
   });
+  it('liest den Wegverlauf, ältere Dateien bekommen den geraden Weg', () => {
+    const weg = (w: unknown) => { const r = mit((k) => (k.weg = w)); return r.ok && r.karte.weg; };
+    expect(weg({ verlauf: 'welle', mischung: 4 })).toEqual({ verlauf: 'welle', mischung: 4 });
+    for (const w of [undefined, 'welle', { verlauf: 'zickzack', mischung: -1 }, { mischung: 1.5 }]) expect(weg(w)).toEqual({ verlauf: 'mitte', mischung: 0 });
+    // Das gespeicherte Layout bleibt dabei erhalten
+    const alt = mit((k) => delete k.weg);
+    expect(alt.ok && alt.karte.layout).toEqual(beispiel().layout);
+  });
   it('meldet Dateien, die keine Karte sind', () => {
     for (const t of ['', 'Hallo', '[]', 'null', '{"name":"x"}']) {
       const r = leseDatei(t);

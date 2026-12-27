@@ -5,6 +5,8 @@ export const PAPIERFORMATE = ['A4', 'A3', 'A2', 'A1'] as const;
 export type Papierformat = (typeof PAPIERFORMATE)[number];
 export type Ausrichtung = 'quer' | 'hoch';
 export type Fassung = 'farbig' | 'anmalen' | 'leer';
+export const VERLAEUFE = ['mitte', 'welle', 'schlange', 'aufwaerts'] as const;
+export type Verlaufsart = (typeof VERLAEUFE)[number];
 export type Kachelformat = 'A4' | 'A3';
 
 export interface Punkt {
@@ -54,6 +56,8 @@ export interface Karte {
   formatVersion: number;
   meta: { titel: string; fach: string; klasse: string };
   szenario: { id: string; wegart: string };
+  /** mischung: 0 ist die Grundanordnung, jede weitere Zahl eine Abwandlung */
+  weg: { verlauf: Verlaufsart; mischung: number };
   gestaltung: {
     hintergrund: string;
     palette: { abgeleitet: boolean; farben: Record<string, string> };
@@ -78,6 +82,7 @@ export function neueKarte(): Karte {
     formatVersion: FORMAT_VERSION,
     meta: { titel: 'Meine Lernlandkarte', fach: '', klasse: '' },
     szenario: { id: 'dorf', wegart: 'strasse' },
+    weg: { verlauf: 'mitte', mischung: 0 },
     gestaltung: {
       hintergrund: '#e4efd3',
       palette: { abgeleitet: true, farben: {} },

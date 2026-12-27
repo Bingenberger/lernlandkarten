@@ -11,13 +11,15 @@
   import { farbstil, paletteVon } from './stil';
 
   let {
-    karte = $bindable(), zieht = $bindable(false), mindestschrift, neuAnordnen, melde,
+    karte = $bindable(), zieht = $bindable(false), mindestschrift, neuAnordnen, andereAnordnung, melde,
   }: {
     karte: Karte;
     /** true, solange die Maus etwas bewegt */
     zieht?: boolean;
     mindestschrift: number;
     neuAnordnen: () => void;
+    /** Verteilt die Bereiche anders, beim gewählten Wegverlauf */
+    andereAnordnung: () => void;
     melde: (text: string) => void;
   } = $props();
 
@@ -362,6 +364,12 @@
       melde('Die Karte ist neu angeordnet.');
     });
   }
+  function mische() {
+    frage(() => {
+      auswahl = null;
+      andereAnordnung();
+    });
+  }
   function drehePapier(e: Event & { currentTarget: HTMLSelectElement }) {
     const feld = e.currentTarget;
     const ziel = feld.value as 'quer' | 'hoch';
@@ -438,6 +446,7 @@
       <button class="klein" onclick={() => zoome(1 / 1.3)} disabled={zoom <= 1} aria-label="Verkleinern">−</button>
       <button class="klein" onclick={() => zoome(1.3)} disabled={zoom >= 6} aria-label="Vergrößern">+</button>
       <button class="klein" onclick={() => (zoom = 1)} disabled={zoom === 1}>Ganze Karte</button>
+      <button class="klein" onclick={mische}>Andere Anordnung</button>
       <button class="klein" onclick={ordneNeu} disabled={!layout.vonHand}>Neu anordnen</button>
       <label>Ausrichtung
         <select value={karte.papier.ausrichtung} onchange={drehePapier}><option value="quer">Querformat</option><option value="hoch">Hochformat</option></select>

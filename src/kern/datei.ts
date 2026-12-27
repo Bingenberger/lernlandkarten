@@ -1,5 +1,5 @@
 import { bereinigeAusgeblendet } from './loeschen';
-import { FORMAT_VERSION, PAPIERFORMATE, neueId, neueKarte, type Bereich, type Karte, type Layout } from './modell';
+import { FORMAT_VERSION, PAPIERFORMATE, VERLAEUFE, neueId, neueKarte, type Bereich, type Karte, type Layout } from './modell';
 
 type Roh = Record<string, any>;
 export type Migrationen = Record<number, (karte: Roh) => Roh>;
@@ -57,6 +57,7 @@ function pruefe(roh: Roh): Leseergebnis {
   const teil = (name: string): Roh => (istObjekt(roh[name]) ? roh[name] : {});
   const meta = teil('meta');
   const szenario = teil('szenario');
+  const weg = teil('weg');
   const gestaltung = teil('gestaltung');
   const schrift = istObjekt(gestaltung.schrift) ? gestaltung.schrift : {};
   const palette = istObjekt(gestaltung.palette) ? gestaltung.palette : {};
@@ -77,6 +78,10 @@ function pruefe(roh: Roh): Leseergebnis {
       klasse: zahl(meta.klasse) ? String(meta.klasse) : text(meta.klasse, ''),
     },
     szenario: { id: text(szenario.id, std.szenario.id), wegart: text(szenario.wegart, std.szenario.wegart) },
+    weg: {
+      verlauf: VERLAEUFE.includes(weg.verlauf) ? weg.verlauf : std.weg.verlauf,
+      mischung: Number.isInteger(weg.mischung) && weg.mischung >= 0 && weg.mischung < 1e6 ? weg.mischung : 0,
+    },
     gestaltung: {
       hintergrund: istFarbe(gestaltung.hintergrund) ? gestaltung.hintergrund : std.gestaltung.hintergrund,
       palette: {

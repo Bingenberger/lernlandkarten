@@ -1,47 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { Ausrichtung, Bereich } from '../src/kern/modell';
-import { berechneLayout, findeKollisionen } from '../src/kern/layout';
+import { VERLAEUFE, type Verlaufsart } from '../src/kern/modell';
+import { bereiche } from './layoutprobe';
+import { andereAnordnung, berechneLayout, findeKollisionen } from '../src/kern/layout';
 
-function bereiche(...anzahlen: number[]): Bereich[] {
-  let k = 0;
-  return anzahlen.map((n, i) => ({
-    id: `b${i + 1}`,
-    name: `Bereich ${i + 1}`,
-    kompetenzen: Array.from({ length: n }, () => ({ id: `k${++k}`, text: `Ich kann Nummer ${k}.` })),
-  }));
-}
 const quer = { ausrichtung: 'quer', legende: true } as const;
 
-const verteilungen: number[][] = [
-  [1], [2], [5], [25], [0], [0, 3],
-  [4, 6, 3, 4], [1, 1], [3, 3, 3], [5, 4, 6, 5, 3], [8, 8, 8, 8], [1, 20, 1], [20, 1, 1, 1], [2, 2, 2, 2, 2, 2, 2],
-  Array(12).fill(1), Array(12).fill(5), Array(20).fill(2), [60], [30, 30, 30],
-];
-
 describe('Automatisches Layout', () => {
-  for (const ausrichtung of ['quer', 'hoch'] as Ausrichtung[])
-    for (const legende of [true, false])
-      for (const v of verteilungen)
-        it(`${ausrichtung}, Legende ${legende ? 'an' : 'aus'}, ${v.length > 8 ? `${v.length} × ${v[0]}` : v.join('+')}: nichts überlappt`, () => {
-          const b = bereiche(...v);
-          const l = berechneLayout(b, { ausrichtung, legende });
-          expect(findeKollisionen(l, b, { legende })).toEqual([]);
-          expect(Object.keys(l.objekte)).toHaveLength(v.reduce((a, c) => a + c, 0));
-          expect(Object.keys(l.schilder)).toHaveLength(v.length);
-          expect(l.wege).toHaveLength(v.length + 1);
-        });
-
-  it('hält zufällige Verteilungen aus', () => {
-    let z = 7;
-    const zufall = (n: number) => ((z = (z * 48271) % 2147483647) % n);
-    for (let i = 0; i < 150; i++) {
-      const v = Array.from({ length: 1 + zufall(9) }, () => zufall(11));
-      const b = bereiche(...v);
-      const l = berechneLayout(b, { ausrichtung: i % 2 ? 'hoch' : 'quer', legende: i % 3 > 0 });
-      expect(findeKollisionen(l, b, { legende: i % 3 > 0 }), v.join('+')).toEqual([]);
-    }
-  });
-
   it('ergibt bei gleicher Eingabe dieselbe Karte, auch wenn sich Texte ändern', () => {
     const a = bereiche(4, 6, 3, 4);
     const b = structuredClone(a);
@@ -50,9 +14,57 @@ describe('Automatisches Layout', () => {
     expect(berechneLayout(b, quer)).toEqual(berechneLayout(a, quer));
   });
 
+  it('Abwandlungen sehen anders aus als ihre Vorgänger und ergeben immer dasselbe Bild', () => {
+    for (const verlauf of VERLAEUFE)
+      for (const v of [[4, 6, 3, 4], [5, 5, 5], [6]]) {
+        const b = bereiche(...v);
+        const karten = [0, 1, 2, 3, 4].map((mischung) => JSON.stringify(berechneLayout(b, { ...quer, verlauf, mischung })));
+        karten.slice(1).forEach((k, i) => expect(k, `${verlauf} ${i}`).not.toBe(karten[i]));
+        expect(JSON.stringify(berechneLayout(b, { ...quer, verlauf, mischung: 3 }))).toBe(karten[3]);
+      }
+  });
+
+  it('„Andere Anordnung“ zeigt drei deutlich verschiedene Karten und nie zweimal hintereinander dieselbe', () => {
+    const b = bereiche(6, 3, 3, 4);
+    for (const verlauf of VERLAEUFE)
+      for (const ausrichtung of ['quer', 'hoch'] as const) {
+        const gezeigt = [berechneLayout(b, { ausrichtung, legende: true, verlauf })];
+        let mischung = 0;
+        for (let i = 0; i < 3; i++) {
+          const neu = andereAnordnung(b, { ausrichtung, legende: true, verlauf, mischung }, gezeigt);
+          // Füllt eine Karte das Blatt fast aus, gibt es nicht mehr als drei
+          for (const alt of i < 2 ? gezeigt : gezeigt.slice(-1)) {
+            const weg = b.map(({ id }) => Math.hypot(neu.layout.schilder[id]!.x - alt.schilder[id]!.x, neu.layout.schilder[id]!.y - alt.schilder[id]!.y));
+            expect(weg.reduce((x, y) => x + y) / 4, `${verlauf} ${ausrichtung} ${i}`).toBeGreaterThan(30);
+          }
+          expect(neu.layout.massstab).toBeGreaterThan(gezeigt[0]!.massstab * 0.8);
+          gezeigt.push(neu.layout);
+          mischung = neu.mischung;
+        }
+      }
+  });
+
+  it('jeder Verlauf hat seine Gestalt', () => {
+    const b = bereiche(4, 4, 4);
+    const haupt = (verlauf: Verlaufsart) => berechneLayout(b, { ...quer, verlauf }).wege[0]!.punkte;
+    const spanne = (p: { x: number; y: number }[], k: 'x' | 'y') => Math.max(...p.map((q) => q[k])) - Math.min(...p.map((q) => q[k]));
+    expect(spanne(haupt('mitte'), 'y')).toBeLessThan(20);
+    expect(spanne(haupt('welle'), 'y')).toBeGreaterThan(50);
+    expect(spanne(haupt('aufwaerts'), 'x')).toBeLessThan(20);
+    expect(spanne(berechneLayout(b, { ausrichtung: 'hoch', legende: true, verlauf: 'welle' }).wege[0]!.punkte, 'x')).toBeGreaterThan(50);
+    const s = haupt('schlange');
+    expect(Math.abs(s[0]!.x - s.at(-1)!.x)).toBeLessThan(5);
+    // Durch die Mitte: Schilder auf beiden Seiten des Wegs
+    const l = berechneLayout(b, quer);
+    const y = l.wege[0]!.punkte[0]!.y;
+    expect(new Set(Object.values(l.schilder).map((p) => p.y < y)).size).toBe(2);
+  });
+
   it('nutzt die Fläche: übliche Mengen bleiben groß genug', () => {
     expect(berechneLayout(bereiche(4, 4, 4, 4), quer).massstab).toBeGreaterThan(0.8);
     expect(berechneLayout(bereiche(5, 5, 5, 5, 5), quer).massstab).toBeGreaterThan(0.64);
+    for (const verlauf of VERLAEUFE) for (const ausrichtung of ['quer', 'hoch'] as const)
+      expect(berechneLayout(bereiche(6, 3, 3, 4), { ausrichtung, legende: true, verlauf }).massstab, `${verlauf} ${ausrichtung}`).toBeGreaterThan(0.6);
     expect(berechneLayout(bereiche(4, 4, 4, 4), { ausrichtung: 'hoch', legende: true }).massstab).toBeGreaterThan(0.75);
   });
 
