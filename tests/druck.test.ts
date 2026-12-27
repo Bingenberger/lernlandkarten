@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { RAND, blattmasse, druckname, kartenausschnitt, laeufe, pngMasse } from '../src/kern/druck';
+import { ANSCHNITT, zugabeVon } from '../src/kern/anschnitt';
+import { RAND, blattmasse, dateimasse, druckname, kartenausschnitt, laeufe, pngMasse } from '../src/kern/druck';
 import { leseDatei, schreibeDatei } from '../src/kern/datei';
 import { SEITENRAND, flaeche, namensplatz, titelkasten } from '../src/kern/geometrie';
 import { loescheTeil } from '../src/kern/loeschen';
@@ -42,6 +43,47 @@ describe('Blatt', () => {
   });
 });
 
+describe('Anschnitt', () => {
+  const mit = (druck: object, format: 'A4' | 'A3' = 'A3') => {
+    const k = neueKarte();
+    k.papier.format = format;
+    Object.assign(k.druck, druck);
+    return zugabeVon(k);
+  };
+  it('gibt rundum 3 mm zu, mit Schnittmarken 10 mm', () => {
+    expect(mit({})).toEqual({ anschnitt: 0, aussen: 0 });
+    expect(mit({ schnittmarken: true })).toEqual({ anschnitt: 0, aussen: 0 });
+    expect(mit({ anschnitt: true })).toEqual({ anschnitt: 3, aussen: 3 });
+    expect(mit({ anschnitt: true, schnittmarken: true })).toEqual({ anschnitt: 3, aussen: 10 });
+    expect(dateimasse('A3', 'quer', 3)).toEqual({ b: 426, h: 303 });
+    // Mit Marken passt A4 auf A3 und A3 auf SRA3 (320 x 450)
+    expect(dateimasse('A3', 'hoch', 10)).toEqual({ b: 317, h: 440 });
+  });
+  it('entfällt, wenn die Karte auf mehrere Blätter verteilt wird', () => {
+    expect(mit({ anschnitt: true, kacheln: 'A4' })).toEqual({ anschnitt: 0, aussen: 0 });
+    // Auf A4 gibt es nichts zu verteilen, die alte Einstellung stört nicht
+    expect(mit({ anschnitt: true, kacheln: 'A4' }, 'A4').anschnitt).toBe(ANSCHNITT);
+  });
+  it('lässt die Karte im fertigen Format unverändert', () => {
+    for (const format of PAPIERFORMATE)
+      for (const ausrichtung of ['quer', 'hoch'] as const) {
+        const ohne = kartenausschnitt(format, ausrichtung);
+        const a = kartenausschnitt(format, ausrichtung, 3);
+        const m = blattmasse(format, ausrichtung).b / ohne.b;
+        expect((ohne.x - a.x) * m).toBeCloseTo(3, 6);
+        expect((ohne.y - a.y) * m).toBeCloseTo(3, 6);
+        expect((a.b - ohne.b) * m).toBeCloseTo(6, 6);
+        expect((a.h - ohne.h) * m).toBeCloseTo(6, 6);
+        const bild = pngMasse(format, ausrichtung, 10);
+        expect(Math.max(bild.b, bild.h)).toBeLessThanOrEqual(4961);
+      }
+    expect(pngMasse('A4', 'quer', 3)).toEqual({ b: 3579, h: 2551 });
+  });
+  it('steht im Dateinamen', () => {
+    expect(druckname('Mathe', 'A3', 'farbig', 'pdf', null, true)).toBe('Mathe (A3 mit Anschnitt).pdf');
+  });
+});
+
 describe('Schriftläufe', () => {
   const hat = [(z: string) => /[a-zäöü .]/i.test(z), (z: string) => /[a-zł ]/i.test(z)];
   it('nimmt die erste Schrift, die ein Zeichen hat, und fasst zusammen', () => {
@@ -76,12 +118,12 @@ describe('Namensfeld und Druckeinstellungen', () => {
   });
   it('steht in der Datei; ältere oder falsche Angaben bekommen Standardwerte', () => {
     const k = neueKarte();
-    k.druck = { fassung: 'anmalen', namensfeld: true, rand: false, kacheln: 'A4' };
+    k.druck = { fassung: 'anmalen', namensfeld: true, rand: false, kacheln: 'A4', anschnitt: true, schnittmarken: true };
     const r = leseDatei(schreibeDatei(k));
     expect(r.ok && r.karte).toEqual(k);
-    for (const druck of [undefined, 7, { fassung: 'bunt', namensfeld: 'ja' }]) {
+    for (const druck of [undefined, 7, { fassung: 'bunt', namensfeld: 'ja', anschnitt: 3 }]) {
       const r2 = leseDatei(JSON.stringify({ ...k, druck }));
-      expect(r2.ok && r2.karte.druck).toEqual({ fassung: 'farbig', namensfeld: false, rand: true, kacheln: null });
+      expect(r2.ok && r2.karte.druck).toEqual({ fassung: 'farbig', namensfeld: false, rand: true, kacheln: null, anschnitt: false, schnittmarken: false });
     }
   });
 });

@@ -10,19 +10,24 @@ export function blattmasse(format: Papierformat, ausrichtung: Ausrichtung) {
   return ausrichtung === 'quer' ? { b: lang, h: kurz } : { b: kurz, h: lang };
 }
 
-/** Das Blatt in Kartenmaßen. Es ist höchstens einen Hauch größer als die Karte, weil A1 nicht genau doppelt so lang ist wie A3. */
-export function kartenausschnitt(format: Papierformat, ausrichtung: Ausrichtung) {
+export function dateimasse(format: Papierformat, ausrichtung: Ausrichtung, aussen: number) {
+  const { b, h } = blattmasse(format, ausrichtung);
+  return { b: b + 2 * aussen, h: h + 2 * aussen };
+}
+
+/** Das Blatt in Kartenmaßen, auf jeder Seite um aussen Millimeter vergrößert. Es ist höchstens einen Hauch größer als die Karte, weil A1 nicht genau doppelt so lang ist wie A3. */
+export function kartenausschnitt(format: Papierformat, ausrichtung: Ausrichtung, aussen = 0) {
   const f = flaeche(ausrichtung);
   const blatt = blattmasse(format, ausrichtung);
   const m = Math.min(blatt.b / f.b, blatt.h / f.h);
-  const b = blatt.b / m;
-  const h = blatt.h / m;
-  return { x: (f.b - b) / 2, y: (f.h - h) / 2, b, h, rand: RAND / m };
+  const b = (blatt.b + 2 * aussen) / m;
+  const h = (blatt.h + 2 * aussen) / m;
+  return { x: (f.b - b) / 2, y: (f.h - h) / 2, b, h, rand: RAND / m, mm: 1 / m };
 }
 
 /** 300 dpi, aber nie größer als A3: Größere Bilder schaffen manche Browser nicht. */
-export function pngMasse(format: Papierformat, ausrichtung: Ausrichtung) {
-  const { b, h } = blattmasse(format, ausrichtung);
+export function pngMasse(format: Papierformat, ausrichtung: Ausrichtung, aussen = 0) {
+  const { b, h } = dateimasse(format, ausrichtung, aussen);
   const m = Math.min(300 / 25.4, 4961 / Math.max(b, h));
   return { b: Math.round(b * m), h: Math.round(h * m) };
 }
@@ -35,9 +40,9 @@ export const FASSUNGEN: { id: Fassung; name: string; beschreibung: string }[] = 
 
 export const saubererName = (titel: string) => titel.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80) || 'Karte';
 
-export function druckname(titel: string, format: Papierformat, fassung: Fassung, endung: string, kacheln: Kachelformat | null = null): string {
+export function druckname(titel: string, format: Papierformat, fassung: Fassung, endung: string, kacheln: Kachelformat | null = null, anschnitt = false): string {
   const zusatz = { farbig: '', anmalen: ', zum Anmalen', leer: ', leer' }[fassung];
-  return `${saubererName(titel)} (${format}${kacheln ? ` auf ${kacheln}-Blättern` : ''}${zusatz}).${endung}`;
+  return `${saubererName(titel)} (${format}${kacheln ? ` auf ${kacheln}-Blättern` : ''}${anschnitt ? ' mit Anschnitt' : ''}${zusatz}).${endung}`;
 }
 
 export interface Lauf {

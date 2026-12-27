@@ -2,6 +2,7 @@
   import type { Karte, Layout, Punkt } from '../kern/modell';
   import { HAUPTWEG, LEGENDENHOEHE, MARKE, NEBENWEG, OBJEKT, SCHILD, SEITENRAND, STICHWEG, TITELHOEHE, flaeche, namensplatz, titelkasten } from '../kern/geometrie';
   import type { Snippet } from 'svelte';
+  import { zugabeVon } from '../kern/anschnitt';
   import { kartenausschnitt } from '../kern/druck';
   import { wirksam } from '../kern/kacheln';
   import { stichweg } from '../kern/bearbeiten';
@@ -46,7 +47,21 @@
   const weg = $derived(wegart(sz, karte.szenario.wegart));
   const umriss = $derived(druck && karte.druck.fassung === 'anmalen');
   const leer = $derived(druck && karte.druck.fassung === 'leer');
-  const blatt = $derived(druck ? kartenausschnitt(karte.papier.format, layout.ausrichtung) : { x: 0, y: 0, ...f, rand: 0 });
+  const zugabe = $derived(druck ? zugabeVon(karte) : { anschnitt: 0, aussen: 0 });
+  const blatt = $derived(druck ? kartenausschnitt(karte.papier.format, layout.ausrichtung, zugabe.aussen) : { x: 0, y: 0, ...f, rand: 0, mm: 1 });
+  /** Weiß um die Karte: der Rand auf dem Papier oder der Platz für die Schnittmarken */
+  const weiss = $derived(
+    !druck ? 0 : zugabe.anschnitt ? (zugabe.aussen - zugabe.anschnitt) * blatt.mm : karte.druck.rand || wirksam(karte.papier.format, karte.druck.kacheln) ? blatt.rand : 0,
+  );
+  /** Zwei Striche je Ecke, 5 mm lang und 1 mm neben dem Anschnitt */
+  const schnittmarken = $derived.by(() => {
+    if (zugabe.aussen <= zugabe.anschnitt) return '';
+    const { x, y, b, h, mm } = blatt;
+    const [a, von, lang] = [zugabe.aussen * mm, (zugabe.aussen - zugabe.anschnitt - 6) * mm, 5 * mm];
+    const quer = [y + a, y + h - a].map((sy) => `M${x + von} ${sy}h${lang}M${x + b - von} ${sy}h${-lang}`);
+    const hoch = [x + a, x + b - a].map((sx) => `M${sx} ${y + von}v${lang}M${sx} ${y + h - von}v${-lang}`);
+    return [...quer, ...hoch].join('');
+  });
   const palette = $derived(umriss ? umrisspalette(paletteVon(karte)) : paletteVon(karte));
   const kopfSchrift = $derived(familie(karte.gestaltung.schrift.ueberschrift));
   const textSchrift = $derived(familie(karte.gestaltung.schrift.text));
@@ -254,8 +269,9 @@
     {/each}
     </g>
   {/if}
-  {#if druck && (karte.druck.rand || wirksam(karte.papier.format, karte.druck.kacheln))}
-    <path fill="#ffffff" fill-rule="evenodd" d="M{blatt.x} {blatt.y}h{blatt.b}v{blatt.h}h{-blatt.b}ZM{blatt.x + blatt.rand} {blatt.y + blatt.rand}h{blatt.b - 2 * blatt.rand}v{blatt.h - 2 * blatt.rand}h{2 * blatt.rand - blatt.b}Z" />
+  {#if weiss}
+    <path fill="#ffffff" fill-rule="evenodd" d="M{blatt.x} {blatt.y}h{blatt.b}v{blatt.h}h{-blatt.b}ZM{blatt.x + weiss} {blatt.y + weiss}h{blatt.b - 2 * weiss}v{blatt.h - 2 * weiss}h{2 * weiss - blatt.b}Z" />
   {/if}
+  {#if schnittmarken}<path d={schnittmarken} fill="none" stroke="#000000" stroke-width={0.1 * blatt.mm} />{/if}
   {@render ebene?.()}
 </svg>

@@ -1,5 +1,6 @@
 /** Macht aus dem angezeigten Kartenbild eine Druckdatei. Wird erst beim Herunterladen nachgeladen. */
 import { parse, type Font } from 'opentype.js';
+import type { Zugabe } from '../kern/anschnitt';
 import { RAND, laeufe } from '../kern/druck';
 import { anleitung, type Kachel, type Zerlegung } from '../kern/kacheln';
 import { SCHRIFTEN } from '../schriften';
@@ -136,10 +137,18 @@ async function neuesPdf(blatt: Masse, titel: string, schriften: Iterable<string>
 }
 type Pdf = Awaited<ReturnType<typeof neuesPdf>>['pdf'];
 
-export async function alsPdf(svg: SVGSVGElement, blatt: Masse, titel: string): Promise<Ausgabe> {
+export async function alsPdf(svg: SVGSVGElement, blatt: Masse, titel: string, zugabe: Zugabe): Promise<Ausgabe> {
   const { kopie, fehlend, benutzt } = festschreiben(svg, false);
   const { pdf, svg2pdf } = await neuesPdf(blatt, titel, benutzt);
   await svg2pdf(kopie, pdf, { x: 0, y: 0, width: blatt.b, height: blatt.h });
+  if (zugabe.anschnitt) {
+    // Daran erkennt die Druckerei das fertige Format und den Anschnitt
+    const seite = pdf.getCurrentPageInfo().pageContext as unknown as Record<string, object>;
+    const punkt = (mm: number) => (mm * 72) / 25.4;
+    const kasten = (rand: number) => ({ bottomLeftX: punkt(rand), bottomLeftY: punkt(rand), topRightX: punkt(blatt.b - rand), topRightY: punkt(blatt.h - rand) });
+    seite.trimBox = kasten(zugabe.aussen);
+    seite.bleedBox = kasten(zugabe.aussen - zugabe.anschnitt);
+  }
   return { blob: pdf.output('blob'), fehlend };
 }
 

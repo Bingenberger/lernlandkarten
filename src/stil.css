@@ -110,6 +110,7 @@ main { padding: 1.8rem 1.5rem 6rem; max-width: 1500px; margin: 0 auto; }
 .kacheln div { position: absolute; border: 0 dashed var(--tinte); }
 .kacheln .links { border-left-width: 1.5px; }
 .kacheln .oben { border-top-width: 1.5px; }
+.kacheln .schnitt { border-width: 1.5px; }
 .kacheln span { position: absolute; left: 0.3rem; top: 0.3rem; min-width: 1.5rem; padding: 0 0.3rem; border: 1.5px solid var(--tinte); border-radius: 1rem; background: #fff; font-size: 0.85rem; line-height: 1.35rem; text-align: center; }
 .blatt svg { display: block; width: 100%; height: auto; border: 2px solid var(--tinte); }
 

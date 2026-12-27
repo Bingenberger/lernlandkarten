@@ -67,8 +67,8 @@ export interface Karte {
   beschriftung: { start: string; ziel: string };
   legende: { an: boolean; gruen: string; gelb: string; orange: string };
   papier: { format: Papierformat; ausrichtung: Ausrichtung };
-  /** kacheln: Blattgröße, auf die eine größere Karte verteilt wird; null heißt ein einziges Blatt */
-  druck: { fassung: Fassung; namensfeld: boolean; rand: boolean; kacheln: Kachelformat | null };
+  /** kacheln: Blattgröße, auf die eine größere Karte verteilt wird; null heißt ein einziges Blatt. anschnitt geht vor rand, schnittmarken gelten nur mit anschnitt. */
+  druck: { fassung: Fassung; namensfeld: boolean; rand: boolean; kacheln: Kachelformat | null; anschnitt: boolean; schnittmarken: boolean };
   bereiche: Bereich[];
   /** null, solange noch keine Karte berechnet wurde */
   layout: Layout | null;
@@ -97,7 +97,7 @@ export function neueKarte(): Karte {
       orange: 'Das übe ich noch',
     },
     papier: { format: 'A3', ausrichtung: 'quer' },
-    druck: { fassung: 'farbig', namensfeld: false, rand: true, kacheln: null },
+    druck: { fassung: 'farbig', namensfeld: false, rand: true, kacheln: null, anschnitt: false, schnittmarken: false },
     bereiche: [],
     layout: null,
     deko: [],

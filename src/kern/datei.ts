@@ -110,6 +110,8 @@ function pruefe(roh: Roh): Leseergebnis {
       namensfeld: wahr(druck.namensfeld, std.druck.namensfeld),
       rand: wahr(druck.rand, std.druck.rand),
       kacheln: ['A4', 'A3'].includes(druck.kacheln) ? druck.kacheln : null,
+      anschnitt: wahr(druck.anschnitt, false),
+      schnittmarken: wahr(druck.schnittmarken, false),
     },
     bereiche,
     layout: null,

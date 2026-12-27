@@ -84,6 +84,8 @@ async function probe(kurz, landschaft = 'Dorf') {
   const vorschau = seite.locator('.vorschau svg');
   const fotografiere = async (name) => {
     // Der 2 Pixel breite Rahmen gehört zur Oberfläche, nicht zum Blatt
+    // Beim Scrollen wandert die Vorschau mit, das Foto der ganzen Seite beginnt aber oben
+    await seite.evaluate(() => scrollTo(0, 0));
     const r = await vorschau.boundingBox();
     await seite.screenshot({ path: `${ordner}/${name}.png`, fullPage: true, clip: { x: r.x + 2, y: r.y + 2, width: r.width - 4, height: r.height - 4 } });
   };
@@ -214,6 +216,56 @@ async function probe(kurz, landschaft = 'Dorf') {
     await seite.getByLabel('Drucken auf').selectOption('');
   }
 
+  /** Maße hier von Hand gerechnet. Nach dem Schneiden muss genau die randlose Karte übrig bleiben. */
+  async function anschnittprobe() {
+    const ganz = (await lade('Bild (PNG)', 'randlos.png')).pfad;
+    await seite.getByLabel('Mit Anschnitt').check();
+    for (const { als, aussen } of [{ als: 'anschnitt', aussen: 3 }, { als: 'schnittmarken', aussen: 10 }]) {
+      if (aussen === 10) await seite.getByLabel('Schnittmarken').check();
+      const lage = await seite.evaluate(() => {
+        const [v, s] = ['.vorschau svg', '.schnitt'].map((q) => document.querySelector(q).getBoundingClientRect());
+        return { links: (s.left - v.left - 2) / (v.width - 4), oben: (s.top - v.top - 2) / (v.height - 4) };
+      });
+      assert.ok(Math.abs(lage.links - aussen / (420 + 2 * aussen)) < 0.003 && Math.abs(lage.oben - aussen / (297 + 2 * aussen)) < 0.003, JSON.stringify(lage));
+      await seite.screenshot({ path: `${ordner}/seite-${als}.png`, fullPage: true });
+      const { pfad, name } = await lade('PDF herunterladen', `${als}.pdf`);
+      assert.equal(name, 'Meine Lernlandkarte (A3 mit Anschnitt).pdf');
+      const kasten = (art) => new RegExp(`${art}:\\s+([\\d. ]+)`).exec(werkzeug('pdfinfo', '-box', pfad))[1].trim().split(/\s+/).map((w) => (w / 72) * 25.4);
+      const [b, h] = [420 + 2 * aussen, 297 + 2 * aussen];
+      for (const [art, r] of [['MediaBox', 0], ['TrimBox', aussen], ['BleedBox', aussen - 3]])
+        kasten(art).forEach((w, i) => assert.ok(Math.abs(w - [r, r, b - r, h - r][i]) < 0.1, `${als} ${art}: ${w}`));
+      // 254 dpi: zehn Punkte je Millimeter
+      const punkt = (x, y) => [...execFileSync('pdftoppm', ['-r', '254', '-x', String(x * 10), '-y', String(y * 10), '-W', '1', '-H', '1', pfad]).subarray(-3)];
+      const farbig = (p) => p.every((w, i) => Math.abs(w - [0xe4, 0xef, 0xd3][i]) <= 2);
+      const r = aussen - 3;
+      for (const [x, y] of [[r + 0.5, r + 0.5], [b - r - 0.5, h - r - 0.5]]) assert.ok(farbig(punkt(x, y)), `${als} ${x} ${y}`);
+      if (r) for (const [x, y] of [[r - 0.5, r - 0.5], [b - r + 0.5, h - r + 0.5]]) assert.deepEqual(punkt(x, y), [255, 255, 255]);
+      const svg = readFileSync((await lade('SVG', `${als}.svg`)).pfad, 'utf8');
+      assert.ok(svg.includes(`width="${b}mm" height="${h}mm"`));
+      // Zuschneiden und mit der randlosen Karte vergleichen, einmal absichtlich ohne Schnitt
+      const png = (await lade('Bild (PNG)', `${als}.png`)).pfad;
+      const schneide = async (rand, ziel) => {
+        const d = await seite.evaluate(async ({ q, x, y }) => {
+          const bild = new Image();
+          bild.src = `data:image/png;base64,${q}`;
+          await bild.decode();
+          const c = document.createElement('canvas');
+          [c.width, c.height] = [2400, Math.round((2400 * 297) / 420)];
+          const [dx, dy] = [x * bild.width, y * bild.height];
+          c.getContext('2d').drawImage(bild, dx, dy, bild.width - 2 * dx, bild.height - 2 * dy, 0, 0, c.width, c.height);
+          return c.toDataURL('image/png').split(',')[1];
+        }, { q: readFileSync(png).toString('base64'), x: rand / b, y: rand / h });
+        writeFileSync(`${ordner}/${ziel}`, Buffer.from(d, 'base64'));
+        return vergleiche(ganz, `${ordner}/${ziel}`);
+      };
+      const [gut, falsch] = [await schneide(aussen, `${als}-geschnitten.png`), await schneide(0, `${als}-ungeschnitten.png`)];
+      console.log(als, gut, falsch);
+      assert.ok(gut < 0.001 && falsch > 0.01, `${gut} ${falsch}`);
+    }
+    await seite.getByLabel('Schnittmarken').uncheck();
+    await seite.getByLabel('Farbe bis zur Kante').check();
+  }
+
   async function randUndHochformat() {
     // Ohne weißen Rand reicht die Farbe bis an die Ecke, mit Rand ist sie weiß
     await seite.locator('input[name=fassung][value=farbig]').check();
@@ -222,10 +274,11 @@ async function probe(kurz, landschaft = 'Dorf') {
       return execFileSync('pdftoppm', ['-r', '50', '-x', '1', '-y', '1', '-W', '1', '-H', '1', pfad]).subarray(-3);
     };
     assert.deepEqual([...(await ecke('rand'))], [255, 255, 255]);
-    await seite.getByLabel('Weißer Rand').uncheck();
+    await seite.getByLabel('Farbe bis zur Kante').check();
     // PDF-Farben haben zwei Nachkommastellen, deshalb sind zwei Stufen Abweichung erlaubt
     [...(await ecke('randlos'))].forEach((w, i) => assert.ok(Math.abs(w - [0xe4, 0xef, 0xd3][i]) <= 2, String(w)));
 
+    await anschnittprobe();
     await kachelprobe();
 
     // Hochformat mit langem Titel: Er weicht dem Namensfeld aus
