@@ -124,7 +124,8 @@
     const von = ort(was);
     if (!von) return;
     const griff = mm(e);
-    const versatz = { x: von.x - griff.x, y: von.y - griff.y };
+    // Neues aus der Leiste sitzt genau unter der Maus, auch wenn sie noch neben der Karte ist
+    const versatz = neu === undefined ? { x: von.x - griff.x, y: von.y - griff.y } : { x: 0, y: 0 };
     const ausgang = $state.snapshot(layout) as Layout;
     beginne(e, (p) => bewege(was, { x: p.x + versatz.x, y: p.y + versatz.y }, ausgang), neu);
   }

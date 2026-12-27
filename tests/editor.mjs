@@ -92,6 +92,27 @@ try {
     const r = await seite.getByRole('button', { name: `${name} hinzufügen` }).boundingBox();
     return [r.x + r.width / 2, r.y + r.height / 2];
   };
+  // Über den Streifen neben der Karte hereingezogen: Das Bild sitzt trotzdem unter der Maus
+  const fenster = seite.viewportSize();
+  await seite.setViewportSize({ width: 1440, height: 810 });
+  await seite.waitForTimeout(300);
+  const von = await symbol('Teich');
+  const nach = await punkt(200, 240);
+  const [kante] = await punkt(420, 0);
+  await seite.mouse.move(...von);
+  await seite.mouse.down();
+  await seite.mouse.move(kante + 25, nach[1]);
+  await seite.mouse.move(...nach, { steps: 4 });
+  await seite.mouse.up();
+  k = await stand();
+  assert.equal(k.deko.length, 1);
+  nah(k.deko[0].x, 200);
+  nah(k.deko[0].y, 240);
+  await seite.getByRole('button', { name: 'Löschen', exact: true }).click();
+  assert.equal((await stand()).deko.length, 0);
+  await seite.setViewportSize(fenster);
+  await seite.waitForTimeout(300);
+
   await ziehe(await symbol('Brunnen'), await punkt(30, 60));
   k = await stand();
   assert.equal(k.deko.length, 1);
