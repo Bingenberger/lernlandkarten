@@ -34,3 +34,7 @@ Die Browserproben laufen gegen das fertige Build: `PW_PATH=<Pfad zu playwright> 
 `lizenzen.html` entsteht beim Bauen aus den verwendeten Paketen (`werkzeuge/lizenzen.ts`).
 
 `impressum.html` und `datenschutz.html` entstehen ebenfalls beim Bauen (`werkzeuge/rechtliches.ts`). Name, Anschrift und Kontakt stehen nicht im Projekt: Lokal kommen sie aus `impressum.json` (Vorlage: `impressum.beispiel.json`), auf GitHub aus dem Secret `IMPRESSUM` mit demselben Inhalt (Settings, Secrets and variables, Actions). Fehlen sie auf GitHub, bricht der Bau ab. Lokal erscheinen dann Platzhalter.
+
+## Lizenz
+
+Code, Texte und Grafiken stehen unter [CC0 1.0](LICENSE): Du darfst sie ohne Nachfrage und ohne Namensnennung benutzen, verändern und weitergeben. Die Schriften stehen unter der SIL Open Font License (`src/schriften/LIZENZ.txt`), die Programmbibliotheken unter ihren eigenen Lizenzen (`lizenzen.html`).
